@@ -27,6 +27,10 @@ def server(plan, price='0'):
             q = json.loads(s.rfile.read(int(s.headers['content-length']))); m = q['model']; seen.append(m)
             wait, code, write = plan.get(m, (0, 503, 0)); time.sleep(wait)
             try:
+                if code in ('leer', 'denkt', 'json'):
+                    if code == 'json': s.cors(200, 'application/json'); return s.wfile.write(json.dumps({'choices': [{'message': {'content': m + '9'}}]}, indent=1).encode())
+                    s.cors(200, 'text/event-stream'); d = {'reasoning': 'hm'} if code == 'denkt' else {}
+                    return s.wfile.write(('data: ' + json.dumps({'choices': [{'delta': d}]}) + '\n\ndata: [DONE]\n\n').encode())
                 if code != 200: s.cors(code, 'application/json'); s.wfile.write(b'{"error":{"message":"Limit"}}'); return
                 s.cors(200, 'text/event-stream')
                 for i in range(10):
@@ -48,7 +52,10 @@ CLOSE = {'zu beim Schreiben': (plan(a=(0, 200, 5)), 'auto', 2, 6, A + '9', 0),
          'gestört nach dem Schließen': (plan(a=(3, 503, 0), b=(0, 503, 0)), 'auto', 1, 9, C + '9', 0),
          'Modell hängt nach dem Schließen': (plan(a=(90, 200, 0)), 'auto', 1, 38, B + '9', 0),
          'Boss: zu beim Planen': (plan(a=(6, 200, 1), b=(6, 200, 1), c=(6, 200, 1)), 'boss', 1, 1, 'free9', 40)}
-OPEN = {'schnell': (plan(), 'auto', None, 0, A + '9', 5),
+OPEN = {'leere Antwort: nächstes Modell': (plan(a=(0, 'leer', 0)), 'auto', None, 0, B + '9', 8),
+        'drei leer: Reserve springt ein': (plan(a=(0, 'leer', 0), b=(0, 'denkt', 0), c=(0, 'leer', 0)), A, None, 0, 'free9', 10),
+        'normales JSON statt Stream': (plan(a=(0, 'json', 0)), A, None, 0, A + '9', 6),
+        'schnell': (plan(), 'auto', None, 0, A + '9', 5),
         'erstes Modell hängt': (plan(a=(90, 200, 0)), 'auto', None, 0, B + '9', 14),
         'zwei Modelle hängen': (plan(a=(90, 200, 0), b=(90, 200, 0)), 'auto', None, 0, C + '9', 28),
         'fest gewählt, hängt': (plan(a=(90, 200, 0)), A, None, 0, 'free9', 27),

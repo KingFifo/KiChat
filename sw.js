@@ -31,6 +31,7 @@ self.addEventListener('fetch', e => {
 });
 
 /* Solange die Seite offen ist, entscheidet sie über Ersatzmodelle. Ist sie zu, macht der Helfer selbst weiter. */
+const txt = x => Array.isArray(x) ? x.map(t => t?.type === 'text' || typeof t === 'string' ? t.text ?? t : '').join('') : typeof x === 'string' ? x : '';
 const QUIET = 25000, AGAIN = [402, 404, 408, 429, 500, 502, 503, 504, 524, 529];
 async function work(e, url, info, job, answer) {
   const body = JSON.parse(await e.request.text()), headers = new Headers(), next = info.next || [];
@@ -57,15 +58,16 @@ async function work(e, url, info, job, answer) {
         const line = l => { l = l.trim(); if (!l.startsWith('data:')) return; l = l.slice(5).trim(); if (!l || l === '[DONE]') return;
           let j; try { j = JSON.parse(l); } catch { return; }
           if (j.error) err = String(j.error.message || 'Fehler');
-          const d = j.choices?.[0]?.delta || {}; if (d.reasoning || d.reasoning_content) { think++; quiet = Date.now(); }
-          if (d.content) { if (!job.owner) { if (others().some(o => o.owner)) return kill(job); job.owner = true; } text += d.content; quiet = Date.now(); } };
-        const rd = mine.getReader(), dec = new TextDecoder(); let buf = '', last = 0;
+          const d = j.choices?.[0]?.delta || j.choices?.[0]?.message || {}, x = txt(d.content); if (d.reasoning || d.reasoning_content) { think++; quiet = Date.now(); }
+          if (x) { if (!job.owner) { if (others().some(o => o.owner)) return kill(job); job.owner = true; } text += x; quiet = Date.now(); } };
+        const rd = mine.getReader(), dec = new TextDecoder(); let buf = '', all = '', last = 0;
         for (;;) {
           const { value, done } = await rd.read(); if (done || job.dead) break;
-          buf += dec.decode(value, { stream: true }); const q = buf.split('\n'); buf = q.pop(); q.forEach(line);
+          const part = dec.decode(value, { stream: true }); if (all.length < 2e5) all += part; buf += part; const q = buf.split('\n'); buf = q.pop(); q.forEach(line);
           if (text && Date.now() - last > 900) { last = Date.now(); await save(false); }
         }
         line(buf);
+        if (!text && all.trimStart().startsWith('{')) line('data:' + all.replace(/\n/g, ' '));
       }
     } catch { err = err || 'abgebrochen'; answer(Response.error()); }
     finally { clearInterval(beat); }
