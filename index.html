@@ -277,6 +277,9 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
   <button type="button" id="ok">Fertig</button>
 </dialog>
 <script>
+addEventListener('error',e=>{if(document.querySelector('#msgs').childElementCount)return;const d=document.createElement('div');d.className='err';d.textContent='Die Seite konnte nicht starten: '+e.message+' (Zeile '+e.lineno+'). Lade sie neu oder schick diese Meldung weiter.';document.querySelector('#msgs').append(d)});
+</script>
+<script>
 {
 let booted=false;const $=i=>document.getElementById(i),B=document.body,log=$('log'),msgs=$('msgs'),inp=$('in'),go=$('go'),dlg=$('dlg');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
@@ -299,6 +302,11 @@ const s=load('ds-set',{}),keys=s.keys||{};
 let mdl=(s.model&&!s.model.startsWith('ds|')?s.model.split('|').pop():'')||'auto';
 if(mdl==='openrouter/free'&&!s.v)mdl='auto';
 let think=!!s.think;
+/* Leere Modelle merken und eine Weile überspringen */
+let cool=load('ds-cool',{});for(const k in cool)if(cool[k]<Date.now())delete cool[k];
+const empty=id=>cool[id]>Date.now();
+const drain=(id,sec)=>{cool[id]=Date.now()+clamp0(sec||600,30,6*3600)*1000;save('ds-cool',cool)};
+const clamp0=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Weitere Anbieter: ein Key pro Anbieter */
 const PRE={or:['OpenRouter','https://openrouter.ai/api/v1','https://openrouter.ai/keys','Gratis und bezahlt'],claude:['Claude','https://api.anthropic.com/v1','https://platform.claude.com/settings/keys','Braucht Guthaben'],groq:['Groq','https://api.groq.com/openai/v1','https://console.groq.com/keys','Gratis-Limit'],gemini:['Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai','https://aistudio.google.com/apikey','Gratis-Limit, ab 18'],mistral:['Mistral','https://api.mistral.ai/v1','https://console.mistral.ai/api-keys','Kann kosten'],deepseek:['DeepSeek','https://api.deepseek.com','https://platform.deepseek.com/api_keys','Braucht Guthaben'],cerebras:['Cerebras','https://api.cerebras.ai/v1','https://cloud.cerebras.ai','Kann kosten'],openai:['OpenAI','https://api.openai.com/v1','https://platform.openai.com/api-keys','Braucht Guthaben']};
 const last=s.last||{};
@@ -493,11 +501,6 @@ const jobOf=async id=>(await jobs()).find(j=>j.chat===id);
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 /* Wartet, bis der Helfer fertig ist oder sich 25 s nicht mehr gemeldet hat */
 async function follow(id,step,me){for(;;){const j=await jobOf(id);if(!j||me?.signal.aborted)return j;step?.(j);if(j.done||Date.now()-j.at>25000)return j;await nap(500)}}
-/* Leere Modelle merken und eine Weile überspringen */
-let cool=load('ds-cool',{});for(const k in cool)if(cool[k]<Date.now())delete cool[k];
-const empty=id=>cool[id]>Date.now();
-const drain=(id,sec)=>{cool[id]=Date.now()+clamp0(sec||600,30,6*3600)*1000;save('ds-cool',cool)};
-const clamp0=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Laufende Antworten, eine pro Chat */
 const runs=new Map();let seq=0;
 const live=()=>cur&&runs.get(cur.id);
