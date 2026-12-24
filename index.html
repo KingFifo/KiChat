@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>KI-Chat</title>
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1013">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1013"><meta name="color-scheme" content="only light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;connect-src https:;manifest-src 'self';base-uri 'none';form-action 'none'">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -17,11 +17,24 @@ body{height:100dvh;display:flex;background:var(--bg);color:var(--ink);font:16px/
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;border-radius:12px;min-height:44px;padding:0 14px;transition:transform .2s var(--ease),background .2s,opacity .2s}
 button:active{transform:scale(.93)}
-@media(hover:hover){button:hover{background:#ffffff12}}
+@media(hover:hover){button:hover{background-color:var(--mark)}}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 .ic{width:44px;padding:0;display:grid;place-items:center;flex:none}
 [hidden]{display:none!important}
+
+/* Hell: unabhängig vom Darkmode des Handys */
+:root{--mine:hsl(var(--h) 48% 24%);--mineb:hsl(var(--h) 60% 40%);--mark:#ffffff14;--top1:#fff;--glow:1}
+:root.hell{color-scheme:only light;--bg:hsl(var(--h) 75% 96.5%);--side:hsl(var(--h) 60% 99%);--card:#fff;--line:hsl(var(--h) 38% 84%);--ink:hsl(var(--h) 45% 12%);--dim:hsl(var(--h) 16% 38%);--soft:hsl(var(--h) 80% 32%);--tint:hsl(var(--h) 92% 60% / .2);--bad:#b41535;--mine:linear-gradient(120deg,hsl(var(--h) 95% 78%),hsl(calc(var(--h) + 38) 97% 82%));--mineb:transparent;--mark:hsl(var(--h) 50% 40% / .13);--top1:hsl(var(--h) 60% 18%)}
+.hell .chips button{background:#ffffffc9}.hell .bd.logo{box-shadow:0 0 0 1px var(--line)}
+.hell #f,.hell section,.hell .crew details{box-shadow:0 6px 24px hsl(var(--h) 60% 40% / .1)}
+.hell #mlist{box-shadow:0 18px 40px hsl(var(--h) 50% 25% / .25)}.hell .st.no{color:#fff}.hell .api .dot.ok{background:#12b76a}
+.hell .fresh #glow,.hell #glow{opacity:.75}.hell body.fresh #glow{opacity:1}
+.hell #go.off{opacity:.55}.hell dialog::backdrop,.hell #shade{background:#0007}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:4px;margin-bottom:12px}
+.modes button{display:flex;gap:10px;align-items:center;justify-content:center;border-radius:14px;font-weight:600;color:var(--dim)}
+.modes button[aria-pressed=true]{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a}
+.modes button[aria-pressed=true] svg{animation:turn .5s var(--ease)}
 
 /* Seitenleiste */
 aside{position:fixed;inset:0 auto 0 0;width:min(300px,82vw);background:var(--side);border-right:1px solid var(--line);z-index:5;display:flex;flex-direction:column;padding:12px;gap:6px;transform:translateX(-102%);visibility:hidden;transition:transform .42s var(--ease),visibility .42s}
@@ -53,7 +66,7 @@ header{display:flex;align-items:center;padding:8px;z-index:1}
 #msgs{max-width:760px;margin:0 auto;padding:8px 18px 28px;min-height:100%;display:flex;flex-direction:column;gap:22px}
 #start{margin:auto;text-align:center;width:100%}
 #start h1{font-size:clamp(28px,8vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 24px;font-weight:600}
-#start h1{background:linear-gradient(100deg,#fff,var(--soft));-webkit-background-clip:text;background-clip:text}
+#start h1{background:linear-gradient(100deg,var(--top1),var(--soft));-webkit-background-clip:text;background-clip:text}
 #start h1 span{display:inline-block;white-space:pre;animation:word .7s var(--ease) backwards;animation-delay:calc(var(--i)*80ms)}
 @keyframes word{from{opacity:0;transform:translateY(22px);filter:blur(8px)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -94,19 +107,20 @@ header{display:flex;align-items:center;padding:8px;z-index:1}
 .bd svg{width:62%;height:62%;fill:#3a2500;stroke:none}
 /* Leuchtrand, solange die KI schreibt */
 .run #f{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--r),var(--acc),var(--card) 25%,var(--acc2) 50%,var(--card) 75%,var(--acc)) border-box;animation:spin 2.2s linear infinite}
-.u{align-self:flex-end;max-width:85%;background:hsl(var(--h) 48% 24%);border:1px solid hsl(var(--h) 60% 40%);padding:10px 16px;border-radius:22px 22px 6px 22px;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{align-self:flex-end;max-width:85%;background:var(--mine);border:1px solid var(--mineb);padding:10px 16px;border-radius:22px 22px 6px 22px;white-space:pre-wrap;overflow-wrap:anywhere}
 .new.u{animation:send .5s var(--ease)}
 @keyframes send{from{opacity:0;transform:translateY(46px) scale(.9)}}
 .a{overflow-wrap:anywhere}.new.a{animation:fade .5s}
 @keyframes fade{from{opacity:0}}
-.shine{background:linear-gradient(100deg,var(--dim) 35%,#fff 50%,var(--dim) 65%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.6s linear infinite}
+.shine{background:linear-gradient(100deg,var(--dim) 35%,var(--top1) 50%,var(--dim) 65%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.6s linear infinite}
 @keyframes shine{from{background-position:120% 0}to{background-position:-60% 0}}
 .fx{animation:ink .5s ease-out backwards}
 @keyframes ink{from{opacity:0}}
 .txt p{margin:0 0 12px}.txt ul,.txt ol{margin:0 0 12px;padding-left:24px}.txt li{margin:4px 0}.txt h3{font-size:18px;margin:18px 0 8px}
-code{background:#ffffff14;border-radius:6px;padding:2px 6px;font:14px/1.55 ui-monospace,monospace}
+code{background:var(--mark);border-radius:6px;padding:2px 6px;font:14px/1.55 ui-monospace,monospace}
 .code{margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:hsl(var(--h) 30% 4%)}
 .code>div{display:flex;justify-content:space-between;align-items:center;padding-left:14px;color:var(--dim);font-size:13px;background:var(--card)}
+.code{--card:hsl(var(--h) 24% 15%);--line:hsl(var(--h) 20% 26%);--dim:hsl(var(--h) 16% 74%);color:#eef4f8}
 .code pre{margin:0;padding:12px 14px;overflow-x:auto}.code code{padding:0;background:none}
 details{margin-bottom:10px;color:var(--dim);font-size:15px}summary{cursor:pointer;padding:6px 0}
 details div{white-space:pre-wrap;padding-left:12px;border-left:2px solid var(--acc)}
@@ -221,7 +235,7 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
     <button type="button" id="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>API hinzufügen</button>
     <div id="add" hidden></div>
     <label class="sel"><span><b>Keys speichern</b><small>Nur auf diesem Gerät</small></span><input id="keep" type="checkbox"></label></section>
-  <section><h3>Farbe</h3><div class="sw" id="sw"></div></section>
+  <section><h3>Aussehen</h3><div class="modes" id="modes"><button type="button" data-m="hell"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.600 5.600l.7.7M17.700 17.700l.7.7M18.400 5.600l-.7.7M6.300 17.700l-.7.7"/></svg>Hell</button><button type="button" data-m="dunkel"><svg viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/></svg>Dunkel</button></div><div class="sw" id="sw"></div></section>
   <section><h3>So soll die KI antworten</h3><textarea id="sys" rows="2" aria-label="Anweisung an die KI" placeholder="z. B. Antworte kurz auf Deutsch"></textarea></section>
   <button type="button" id="ok">Fertig</button>
 </dialog>
@@ -264,6 +278,10 @@ const CH='<svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l
 const INFO={};
 const COL=[['200','Eis'],['168','Türkis'],['225','Blau'],['265','Lila'],['325','Pink'],['8','Rot'],['34','Gold'],['140','Grün'],['auto','Je nach Modell']];
 let color=COL.some(c=>c[0]===s.color)?s.color:'200';
+let mode=s.mode==='dunkel'?'dunkel':'hell';
+function paintMode(){const h=mode==='hell';document.documentElement.classList.toggle('hell',h);document.querySelector('[name=theme-color]').content=h?'#eef9fe':'#0b1013';document.querySelector('[name=color-scheme]').content=h?'only light':'dark';document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))}
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;if(document.startViewTransition&&!calm)document.startViewTransition(paintMode);else paintMode();keepSet()};
+paintMode();
 const theme=()=>color==='auto'?tone(mdl):+color;
 const paintHue=()=>{document.documentElement.style.setProperty('--h',theme());$('sw').innerHTML=COL.map(([c,n])=>'<button type="button" data-c="'+c+'" aria-label="'+n+'" title="'+n+'" aria-pressed="'+(c===color)+'"><i style="--b:'+c+'"></i></button>').join('')};
 $('sw').onclick=e=>{const b=e.target.closest('[data-c]');if(b){color=b.dataset.c;paintHue();keepSet()}};
@@ -277,7 +295,7 @@ function models(){
 function hint(p){const h=$('h-'+p);if(!h)return;const w=wrong(p,keys[p]);h.className='hint'+(w?' bad':'');h.textContent=w?w+' ':'';
   if(P[p].site){const a=document.createElement('a');a.href=P[p].site;a.target='_blank';a.rel='noopener';a.textContent='Key bei '+P[p].firm+' holen';h.append(a)}
   const d=$('d-'+p),t=$('t-'+p);d.className='dot'+(w?' no':keys[p]?' ok':'');t.textContent=w?'Falscher Key':keys[p]?'Key …'+keys[p].slice(-4)+' eingetragen':'Noch kein Key'}
-function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,last,model:mdl,think,color,sys:$('sys').value})}
+function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,last,model:mdl,think,color,mode,sys:$('sys').value})}
 function drawApis(neu,offen){
   $('apis').innerHTML=Object.entries(P).map(([p,x])=>'<details class="api'+(p===neu?' neu':'')+'" data-p="'+esc(p)+'"'+(p===offen?' open':'')+'><summary>'+badge(x.firm||x.name,38,p==='or'?'openrouter':p+'::')+'<span><b>'+esc(x.name)+'</b><small id="t-'+p+'"></small></span><span class="dot" id="d-'+p+'"></span></summary><div><input class="nm" id="n-'+p+'" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+esc(x.firm||'Meine API')+' 1"><input id="k-'+p+'" type="password" autocomplete="off" aria-label="Key für '+esc(x.name)+'" placeholder="'+(p==='or'?'sk-or-…':'API-Key')+'"><p class="hint" id="h-'+p+'"></p><div class="two"><button type="button" data-do="test">Prüfen</button>'+(p==='or'?'':'<button type="button" class="red" data-do="weg">Entfernen</button>')+'</div></div></details>').join('');
   for(const p in P){$('n-'+p).value=P[p].name;$('n-'+p).oninput=()=>{const v=$('n-'+p).value.trim()||P[p].firm||'Eigene API',a=apis.find(a=>a.id===p);P[p].name=v;if(a)a.name=v;document.querySelector('.api[data-p="'+p+'"] summary b').textContent=v;models();keepSet()};$('k-'+p).value=keys[p]||'';$('k-'+p).oninput=()=>{keys[p]=$('k-'+p).value.trim();hint(p)};hint(p)}
@@ -527,7 +545,7 @@ const sky=$('sky'),cx=sky.getContext('2d');let W=0,H=0,dots=[],sparks=[],loop=0,
 function fit(){const d=Math.min(devicePixelRatio||1,2);W=sky.clientWidth;H=sky.clientHeight;sky.width=W*d;sky.height=H*d;cx.setTransform(d,0,0,d,0,0);if(calm)return;
   dots=Array.from({length:Math.min(60,W*H/9000|0)},()=>({x:Math.random()*W,y:Math.random()*H,z:.4+Math.random()*1.5,p:Math.random()*6}))}
 function draw(t){loop=0;cx.clearRect(0,0,W,H);const quick=ctl?3.2:1;
-  for(const o of dots){o.y-=o.z*.16*quick;if(o.y<-4){o.y=H+4;o.x=Math.random()*W}cx.globalAlpha=.12+.3*(1+Math.sin(t/900+o.p))/2;cx.fillStyle='#fff';cx.beginPath();cx.arc(o.x,o.y,o.z,0,7);cx.fill()}
+  for(const o of dots){o.y-=o.z*.16*quick;if(o.y<-4){o.y=H+4;o.x=Math.random()*W}cx.globalAlpha=.12+.3*(1+Math.sin(t/900+o.p))/2;cx.fillStyle=mode==='hell'?'hsl('+theme()+' 90% 62%)':'#fff';cx.beginPath();cx.arc(o.x,o.y,o.z,0,7);cx.fill()}
   sparks=sparks.filter(o=>(o.l-=.022)>0);
   if(rope){const dx=rope.x-rope.a,dy=rope.y-rope.b,d=Math.hypot(dx,dy);if(d>6){const nx=-dy/d,ny=dx/d,w=rope.r*.62/(1+d/110),m=w*.45,h=theme(),mx=rope.a+dx/2,my=rope.b+dy/2,g=cx.createLinearGradient(rope.a,rope.b,rope.x,rope.y);
     g.addColorStop(0,'hsl('+h+' 75% 48%)');g.addColorStop(1,'hsl('+(h+38)+' 95% 72%)');cx.globalAlpha=1;cx.fillStyle=g;cx.beginPath();cx.moveTo(rope.a+nx*w,rope.b+ny*w);cx.quadraticCurveTo(mx+nx*m,my+ny*m,rope.x+nx*w*1.1,rope.y+ny*w*1.1);cx.lineTo(rope.x-nx*w*1.1,rope.y-ny*w*1.1);cx.quadraticCurveTo(mx-nx*m,my-ny*m,rope.a-nx*w,rope.b-ny*w);cx.fill();cx.fillStyle='hsl('+h+' 75% 48%)';cx.beginPath();cx.arc(rope.a,rope.b,w*1.25,0,7);cx.fill()}}
