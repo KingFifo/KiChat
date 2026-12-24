@@ -28,7 +28,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 :root.hell{color-scheme:only light;--bg:hsl(var(--h) 75% 96.5%);--side:hsl(var(--h) 60% 99%);--card:#fff;--line:hsl(var(--h) 38% 84%);--ink:hsl(var(--h) 45% 12%);--dim:hsl(var(--h) 16% 38%);--soft:hsl(var(--h) 80% 32%);--tint:hsl(var(--h) 92% 60% / .2);--bad:#b41535;--mine:linear-gradient(120deg,hsl(var(--h) 95% 78%),hsl(calc(var(--h) + 38) 97% 82%));--mineb:transparent;--mark:hsl(var(--h) 50% 40% / .13);--top1:hsl(var(--h) 60% 18%)}
 .hell .chips button{background:#ffffffc9}.hell .bd.logo{box-shadow:0 0 0 1px var(--line)}
 .hell #f,.hell section,.hell .crew details{box-shadow:0 6px 24px hsl(var(--h) 60% 40% / .1)}
-.hell #mlist{box-shadow:0 18px 40px hsl(var(--h) 50% 25% / .25)}.hell .st.no{color:#fff}.hell .api .dot.ok{background:#12b76a}
+.hell .st.no{color:#fff}.hell .api .dot.ok{background:#12b76a}
 .hell .fresh #glow,.hell #glow{opacity:.75}.hell body.fresh #glow{opacity:1}
 .hell #go.off{opacity:.55}.hell dialog::backdrop,.hell #shade{background:#0007}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:4px;margin-bottom:12px}
@@ -150,14 +150,13 @@ details div{white-space:pre-wrap;padding-left:12px;border-left:2px solid var(--a
 .pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick svg{stroke:var(--dim);transition:transform .3s var(--ease)}
 .pick[aria-expanded=true] svg{transform:rotate(180deg)}
 .bd{display:inline-grid;place-items:center;border-radius:9px;flex:none;font-weight:700;color:#fff;background:linear-gradient(135deg,hsl(var(--b) 80% 60%),hsl(calc(var(--b) + 40) 75% 45%));box-shadow:0 2px 8px hsl(var(--b) 70% 40% / .35);font-size:13px}
-#mlist{position:absolute;bottom:calc(100% + 10px);left:0;width:min(340px,92vw);max-height:52vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:0 18px 40px #0009;z-index:3;transform-origin:bottom left;animation:pop .35s var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.94)}}
 .bd{position:relative;overflow:hidden}.bd.logo{background:#fff;color:transparent;box-shadow:0 2px 8px #0005}
 .bd img{position:absolute;inset:22%;width:56%;height:56%;object-fit:contain}
-#mlist button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-radius:14px;min-height:56px;padding:8px 10px;animation:word .4s var(--ease) backwards;animation-delay:calc(var(--n,0)*30ms)}
-#mlist button[aria-selected=true]{background:var(--tint)}
+.mo{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border-radius:16px;min-height:58px;padding:8px 10px}
+.mo[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--acc)}
 #mlist b{display:block;font-weight:600}#mlist small{display:block;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mlist button span{min-width:0}
+
 #model option,#model optgroup{background:var(--card);color:var(--ink)}
 #think{border-radius:22px;font-size:14px;color:var(--dim);border:1px solid var(--line);flex:none}
 #think[aria-pressed=true]{background:var(--tint);border-color:var(--acc);color:var(--soft)}
@@ -209,11 +208,26 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
 .sw i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,hsl(var(--b) 92% 66%),hsl(calc(var(--b) + 38) 95% 72%));transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
 .sw [data-c=auto] i{background:conic-gradient(#ff6b8b,#ffd166,#5fe39a,#5cc8ff,#b38bff,#ff6b8b)}
 .sw [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:3px;transform:scale(.88)}
-#mlist h4{margin:12px 10px 4px;font-size:14px;color:var(--soft);font-weight:600}#mlist p{margin:10px;color:var(--dim);font-size:14px}
-#find{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:4px;font-size:16px;outline:0}#find:focus{border-color:var(--acc)}
+#mlist p{margin:8px 4px 12px;color:var(--dim);font-size:14px}
+#pick{height:92dvh}
+.mo>span:nth-child(2){flex:1}
+.pt{flex:none;width:46px;text-align:right;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}.pt i{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:3px;overflow:hidden}.pt i::before{content:"";display:block;height:100%;width:calc(var(--w)*1%);border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2));animation:grow .9s var(--ease) backwards}@keyframes grow{from{width:0}}
+.rk{flex:none;width:28px;text-align:center;font-weight:700;color:var(--dim);font-variant-numeric:tabular-nums}.rk.m1,.rk.m2,.rk.m3{width:28px;height:28px;line-height:28px;border-radius:50%;color:#2b1d00;background:linear-gradient(135deg,#ffe27a,#ffac20)}.rk.m2{background:linear-gradient(135deg,#eef2f6,#aab6c4)}.rk.m3{background:linear-gradient(135deg,#f3bd92,#c77a43)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.duo button{display:block;text-align:left;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:20px;min-height:112px;animation:word .5s var(--ease) backwards}.duo button+button{animation-delay:.07s}
+.duo button[aria-pressed=true]{border-color:transparent;background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a}#mlist .duo button[aria-pressed=true] small{color:#07131a}
+.duo b{margin-top:8px;font-size:17px}#mlist .duo small{white-space:normal;font-size:13px;line-height:1.3}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px;margin:8px 0 10px}.seg button{border-radius:14px;font-weight:600;color:var(--dim)}.seg [aria-pressed=true]{background:var(--tint);color:var(--ink)}
+.dep{margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:20px;color:var(--ink);font-size:16px;animation:word .45s var(--ease) backwards;animation-delay:calc(var(--i)*40ms)}
+.dep summary{display:flex;gap:12px;align-items:center;padding:12px;list-style:none}.dep summary::-webkit-details-marker{display:none}.dep summary>span:nth-child(2){flex:1}
+.dep summary svg{width:18px;height:18px;stroke:var(--dim);transition:transform .35s var(--ease)}.dep[open] summary svg{transform:rotate(180deg)}
+.dep>div{border:0;padding:0 6px 6px;white-space:normal;animation:fade .3s}
+.free{color:#0b8f56}:root:not(.hell) .free{color:#5fe3a5}
+.via{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 5px;margin-bottom:10px;animation:word .5s var(--ease)}.via b{color:var(--ink);font-weight:600}
+#find{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:4px;font-size:16px;outline:0}#find:focus{border-color:var(--acc)}
 .api .sel{padding:12px 0 2px}
-.tabs{position:sticky;top:-6px;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-6px -6px 4px;padding:8px;background:var(--card);border-bottom:1px solid var(--line)}
-#mlist .tabs button{display:flex;width:auto;flex:none;min-height:44px;gap:8px;padding:0 14px 0 8px;border-radius:22px;border:1px solid var(--line);font-size:14px;animation:none;max-width:180px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px}
+#mlist .tabs button{display:flex;align-items:center;width:auto;flex:none;min-height:44px;gap:8px;padding:0 14px 0 8px;border-radius:22px;border:1px solid var(--line);font-size:14px;animation:none;max-width:180px}
 #mlist .tabs span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mlist .tabs button[aria-selected=true]{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a;font-weight:600;border-color:transparent}
 
@@ -237,9 +251,10 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
   <div id="foot">
     <button id="down" class="ic" aria-label="Nach unten"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
     <form id="f"><textarea id="in" rows="1" placeholder="Schreib eine Nachricht" aria-label="Nachricht"></textarea>
-    <div class="bar"><button type="button" id="mbtn" class="pick" aria-haspopup="listbox" aria-expanded="false"></button><div id="mlist" role="listbox" hidden></div><button type="button" id="think" aria-pressed="false">Nachdenken</button><button id="go" class="ic"></button></div></form>
+    <div class="bar"><button type="button" id="mbtn" class="pick" aria-haspopup="dialog"></button><button type="button" id="think" aria-pressed="false">Nachdenken</button><button id="go" class="ic"></button></div></form>
   </div>
 </div>
+<dialog id="pick" aria-label="Modell wählen"><div class="top"><h2>Modell wählen</h2><button type="button" id="px" class="ic" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="mlist"></div></dialog>
 <dialog id="dlg" aria-label="Einstellungen">
   <div class="top"><span id="mini"></span><h2>Einstellungen</h2><button type="button" id="x" class="ic" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <section><h3>Deine APIs</h3><div id="apis"></div>
@@ -262,15 +277,16 @@ const preview=self!==top||/claude/.test(location.hostname);$('warn').hidden=!pre
 
 /* Anbieter */
 const P={or:{name:'OpenRouter',url:'https://openrouter.ai/api/v1/chat/completions',site:'https://openrouter.ai/keys',
-  models:[['openrouter/free','Automatisch gratis'],['boss','Boss'],['google/gemma-4-31b-it:free','Gemma 4 31B'],['google/gemma-4-26b-a4b-it:free','Gemma 4 26B A4B'],['z-ai/glm-5.3:free','GLM 5.3'],['nvidia/nemotron-3-ultra-550b-a55b:free','Nemotron 3 Ultra'],['nvidia/nemotron-3.5-super-vl:free','Nemotron 3.5 Super VL'],['nvidia/nemotron-3.5-lightning:free','Nemotron 3.5 Lightning'],['prime-intellect/intellect-4:free','INTELLECT-4'],['particle-ai/particle-1:free','Particle-1'],['recursive/flint-v1.1:free','Flint 1.1'],['liquid/lfm-3-1.7b:free','LFM3-1.7B']]}};
+  models:[['auto','Auto-Wahl'],['boss','Boss'],['openrouter/free','Zufällig gratis'],['google/gemma-4-31b-it:free','Gemma 4 31B'],['google/gemma-4-26b-a4b-it:free','Gemma 4 26B A4B'],['z-ai/glm-5.3:free','GLM 5.3'],['nvidia/nemotron-3-ultra-550b-a55b:free','Nemotron 3 Ultra'],['nvidia/nemotron-3.5-super-vl:free','Nemotron 3.5 Super VL'],['nvidia/nemotron-3.5-lightning:free','Nemotron 3.5 Lightning'],['prime-intellect/intellect-4:free','INTELLECT-4'],['particle-ai/particle-1:free','Particle-1'],['recursive/flint-v1.1:free','Flint 1.1'],['liquid/lfm-3-1.7b:free','LFM3-1.7B']]}};
 const LOGO=['google','nvidia','openrouter','z-ai','liquid','meta-llama','mistralai','qwen','deepseek','openai','tencent','moonshotai','groq','gemini','cerebras','claude','anthropic','x-ai','cohere','perplexity','minimax','microsoft','amazon','baidu','bytedance-seed','xiaomi','stepfun','ai21','inception','nousresearch'];
-const NAME={boss:'Verteilt die Arbeit an die besten Modelle',openrouter:'Sucht selbst ein passendes Modell',nvidia:'NVIDIA',google:'Google','z-ai':'Z.ai',liquid:'Liquid AI','prime-intellect':'Prime Intellect',recursive:'Recursive',scaledown:'ScaleDown','particle-ai':'Particle AI'};
+const NAME={openai:'ChatGPT · OpenAI',anthropic:'Claude · Anthropic',meta:'Meta','meta-llama':'Meta Llama',mistralai:'Mistral',qwen:'Qwen · Alibaba',deepseek:'DeepSeek','x-ai':'Grok · xAI',moonshotai:'Kimi · Moonshot',amazon:'Amazon',tencent:'Tencent',minimax:'MiniMax',cohere:'Cohere',perplexity:'Perplexity',xiaomi:'Xiaomi',microsoft:'Microsoft',baidu:'Baidu',boss:'Verteilt die Arbeit an die besten Modelle',openrouter:'Sucht selbst ein passendes Modell',nvidia:'NVIDIA',google:'Gemini & Gemma · Google','z-ai':'Z.ai',liquid:'Liquid AI','prime-intellect':'Prime Intellect',recursive:'Recursive',scaledown:'ScaleDown','particle-ai':'Particle AI'};
 /* Stärken laut Beschreibung der Anbieter */
 const SKILL={'z-ai/glm-5.3:free':'Schwere Programmierung und lange Aufgaben','nvidia/nemotron-3-ultra-550b-a55b:free':'Tiefes Nachdenken, Planen und Leiten','particle-ai/particle-1:free':'Programmieren, sparsam und zielstrebig','recursive/flint-v1.1:free':'Programmieren mit vielen Schritten','prime-intellect/intellect-4:free':'Lange Aufgaben selbstständig lösen','google/gemma-4-31b-it:free':'Allrounder für Texte, Ideen und Erklärungen','google/gemma-4-26b-a4b-it:free':'Schneller Allrounder','nvidia/nemotron-3.5-lightning:free':'Sehr schnell für kleine Aufgaben','nvidia/nemotron-3.5-super-vl:free':'Bilder und Dokumente, solider Allrounder','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free':'Bilder, Ton und Zusammenhänge','liquid/lfm-3-1.7b:free':'Winzig, für kurze strukturierte Antworten'};
 const BOSS=['nvidia/nemotron-3-ultra-550b-a55b:free','z-ai/glm-5.3:free','openrouter/free'];
 const HUE={claude:18,groq:14,gemini:212,mistral:26,deepseek:228,cerebras:18,openai:160,boss:42,openrouter:200,nvidia:88,google:212,'z-ai':262,liquid:178,'prime-intellect':28,recursive:312,scaledown:150,'particle-ai':52};
 const s=load('ds-set',{}),keys=s.keys||{};
-let mdl=(s.model&&!s.model.startsWith('ds|')?s.model.split('|').pop():'')||'openrouter/free';
+let mdl=(s.model&&!s.model.startsWith('ds|')?s.model.split('|').pop():'')||'auto';
+if(mdl==='openrouter/free'&&!s.v)mdl='auto';
 let think=!!s.think;
 /* Weitere Anbieter: ein Key pro Anbieter */
 const PRE={or:['OpenRouter','https://openrouter.ai/api/v1','https://openrouter.ai/keys','Gratis und bezahlt'],claude:['Claude','https://api.anthropic.com/v1','https://platform.claude.com/settings/keys','Braucht Guthaben'],groq:['Groq','https://api.groq.com/openai/v1','https://console.groq.com/keys','Gratis-Limit'],gemini:['Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai','https://aistudio.google.com/apikey','Gratis-Limit, ab 18'],mistral:['Mistral','https://api.mistral.ai/v1','https://console.mistral.ai/api-keys','Kann kosten'],deepseek:['DeepSeek','https://api.deepseek.com','https://platform.deepseek.com/api_keys','Braucht Guthaben'],cerebras:['Cerebras','https://api.cerebras.ai/v1','https://cloud.cerebras.ai','Kann kosten'],openai:['OpenAI','https://api.openai.com/v1','https://platform.openai.com/api-keys','Braucht Guthaben']};
@@ -279,18 +295,18 @@ let apis=(s.apis||[]).filter(a=>a?.id&&/^https:/.test(a.base));
 /* Mehrere Keys pro Anbieter: "groq", "groq~2", … */
 const kind=p=>p.split('~')[0],isOr=p=>kind(p)==='or';
 let shop=null,paidOr=!!s.paidOr;
-const FREE=P.or.models.slice(2);
+const FREE=P.or.models.slice(3);
 function stock(p){const paid=p==='or'?paidOr:apis.find(a=>a.id===p)?.paid,pre=p==='or'?'':p+'::';
-  P[p].models=[['openrouter/free','Automatisch gratis'],['boss','Boss'],...(shop?shop.filter(m=>paid||!m[2]):FREE)].map(m=>[pre+m[0],m[1],m[2]])}
-const mount=a=>{const k=PRE[kind(a.id)];P[a.id]={name:a.name,url:a.base+'/chat/completions',base:a.base,site:k?.[2],firm:k?.[0],models:(a.models||[]).map(m=>[a.id+'::'+m,m.replace(/^.*\//,'')])};if(isOr(a.id))stock(a.id)};
+  P[p].models=[['auto','Auto-Wahl'],['boss','Boss'],['openrouter/free','Zufällig gratis'],...(shop?shop.filter(m=>paid||!m[2]):FREE)].map(m=>[pre+m[0],m[1],m[2]])}
+const mount=a=>{const k=PRE[kind(a.id)];P[a.id]={name:a.name,url:a.base+'/chat/completions',base:a.base,site:k?.[2],firm:k?.[0],models:[[a.id+'::auto','Auto-Wahl'],...(a.models||[]).map(m=>[a.id+'::'+m,m.replace(/^.*\//,'')])]};if(isOr(a.id))stock(a.id)};
 apis.forEach(mount);P.or.firm='OpenRouter';if(s.orName)P.or.name=s.orName;
 const heads=(url,key)=>({Authorization:'Bearer '+key,...(url.startsWith('https://api.anthropic.com/')?{'anthropic-dangerous-direct-browser-access':'true',...(url.endsWith('/models')?{'x-api-key':key,'anthropic-version':'2023-06-01'}:{})}:{})});
 const prov=()=>{const p=mdl.includes('::')?mdl.split('::')[0]:'or';return P[p]?p:'or'},plain=id=>id.includes('::')?id.slice(id.indexOf('::')+2):id;
 const wrong=(p,k)=>!k?'':/^sk-mel-/.test(k)?'Das ist ein Melious-Key. Der geht hier nicht.':isOr(p)&&!k.startsWith('sk-or-')?'Das ist kein OpenRouter-Key. Der beginnt mit sk-or-.':!isOr(p)&&k.startsWith('sk-or-')?'Das ist ein OpenRouter-Key. Er gehört zu OpenRouter.':'';
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hue=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360;
-const maker=id=>{if(id.includes('::')){const k=kind(id.split('::')[0]);return k==='or'?maker(plain(id)||'openrouter/x'):k.replace(/^mistral$/,'mistralai')}return id.split('/')[0]},tone=id=>HUE[maker(id)]??hue(maker(id));
-const badge=(t,z,id)=>{const m=maker(id),l=LOGO.includes(m);if(m==='boss')return '<span class="bd" style="background:linear-gradient(135deg,#ffe27a,#ffa51f);width:'+z+'px;height:'+z+'px"><svg viewBox="0 0 24 24"><path d="M3 7l5 5 4-8 4 8 5-5-2 12H5z"/></svg></span>';return '<span class="bd'+(l?' logo':'')+'" style="--b:'+tone(id)+';width:'+z+'px;height:'+z+'px">'+(l?'<img alt="" loading="lazy" src="logos/'+m+'.svg">':esc(t.replace(/^\W+/,'')[0]||'?').toUpperCase())+'</span>'};
+const maker=id=>{if(id.includes('::')){const k=kind(id.split('::')[0]);return k==='or'?maker(plain(id)||'openrouter'):k.replace(/^mistral$/,'mistralai')}return id.split('/')[0]},tone=id=>HUE[maker(id)]??hue(maker(id));
+const badge=(t,z,id)=>{const m=maker(id),l=LOGO.includes(m);if(plain(id)==='auto')return '<span class="bd" style="background:linear-gradient(135deg,var(--acc),var(--acc2));width:'+z+'px;height:'+z+'px"><svg viewBox="0 0 24 24" style="fill:#07131a"><path d="M12 2l2.200 6.800L21 11l-6.800 2.200L12 20l-2.200-6.800L3 11l6.800-2.200z"/></svg></span>';if(m==='boss')return '<span class="bd" style="background:linear-gradient(135deg,#ffe27a,#ffa51f);width:'+z+'px;height:'+z+'px"><svg viewBox="0 0 24 24"><path d="M3 7l5 5 4-8 4 8 5-5-2 12H5z"/></svg></span>';return '<span class="bd'+(l?' logo':'')+'" style="--b:'+tone(id)+';width:'+z+'px;height:'+z+'px">'+(l?'<img alt="" loading="lazy" src="logos/'+m+'.svg">':esc(t.replace(/^\W+/,'')[0]||'?').toUpperCase())+'</span>'};
 const CH='<svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg>';
 const INFO={};
 const COL=[['200','Eis'],['168','Türkis'],['225','Blau'],['265','Lila'],['325','Pink'],['8','Rot'],['34','Gold'],['140','Grün'],['auto','Je nach Modell']];
@@ -311,19 +327,52 @@ function models(){
   $('mbtn').innerHTML=badge(cur[1],24,cur[0])+'<span>'+esc(cur[1])+'</span>'+CH;
   const p=prov(),x=P[p];last[p]=mdl;
   const tabs=Object.keys(P).length>1?'<div class="tabs" role="tablist" aria-label="API wechseln">'+Object.entries(P).map(([q,y])=>'<button type="button" role="tab" data-api="'+esc(q)+'" aria-selected="'+(q===p)+'">'+badge(y.firm||y.name,24,q+'::')+'<span>'+esc(y.name)+'</span></button>').join('')+'</div>':'';
-  $('mlist').innerHTML=tabs+(x.models.length>14?'<input id="find" type="search" placeholder="Modell suchen" aria-label="Modell suchen" autocomplete="off">':'')+'<div class="opts"></div>';
-  opts('');if($('find'))$('find').oninput=()=>opts($('find').value);
+  inp.placeholder=Object.keys(P).length>1?'Nachricht über „'+x.name+'“':'Schreib eine Nachricht';
+  const pw=v=>' aria-pressed="'+(v===mdl)+'"',pre=p==='or'?'':p+'::',duo=(v,t,d)=>'<button type="button" data-v="'+esc(pre+v)+'"'+pw(pre+v)+'>'+badge(t,34,pre+v)+'<b>'+t+'</b><small>'+d+'</small></button>';
+  $('mlist').innerHTML=(tabs?tabs+'<p>Nur die markierte API wird benutzt. Nur dort geht Limit oder Guthaben ab.</p>':'')+
+    '<div class="duo">'+duo('auto','Auto-Wahl','Liest deine Frage und nimmt das passende Modell')+(isOr(p)?duo('boss','Boss','Lässt mehrere Modelle zusammenarbeiten'):'')+'</div>'+
+    '<input id="find" type="search" placeholder="Modell suchen" aria-label="Modell suchen" autocomplete="off">'+
+    '<div class="seg"><button type="button" data-view="dep">Abteilungen</button><button type="button" data-view="top">Rangliste</button></div><div class="opts"></div>';
+  $('find').oninput=()=>opts();opts();
 }
+/* Bewertung: Intelligence Index von Artificial Analysis. Fehlt er, wird aus deren Agenten-Test oder der Design Arena geschätzt. */
+const META={},TAIL={};let view='dep';
+const norm=t=>t.toLowerCase().replace(/^.*\//,'').replace(/:.*$/,'').replace(/[._]/g,'-').replace(/-(20\d{6}|latest|instruct|versatile|preview)$/,'');
+const meta=v=>{const id=plain(v);return META[id]||META[TAIL[norm(id)]]||{}};
+const dept=v=>{const id=plain(v);if(id==='openrouter/free')return'openrouter';if(id.includes('/'))return id.split('/')[0];const t=TAIL[norm(id)];return t?t.split('/')[0]:maker(v)==='claude'?'anthropic':maker(v)};
 const euro=n=>n.toLocaleString('de-DE',{maximumFractionDigits:n<1?3:2});
-function opts(q){const x=P[prov()],w=q.toLowerCase().split(/\s+/).filter(Boolean),hit=x.models.filter(m=>w.every(t=>(m[0]+' '+m[1]).toLowerCase().includes(t)));
-  let paid=false;
-  $('mlist').querySelector('.opts').innerHTML=hit.slice(0,70).map(([v,t,c],i)=>{const id=plain(v),h=c&&!paid?'<h4>Kostet Guthaben</h4>':'';paid||=!!c;
-    return h+'<button style="--n:'+Math.min(i,10)+'" type="button" role="option" data-v="'+esc(v)+'" aria-selected="'+(v===mdl)+'">'+badge(t,34,v)+'<span><b>'+esc(t)+'</b><small>'+esc(c?(c[0]<0?'Preis je nach Modell':euro(c[0])+' $ rein, '+euro(c[1])+' $ raus je 1 Mio. Tokens'):SKILL[id]||(isOr(prov())?NAME[maker(v)]||maker(v):x.name))+'</small></span></button>'}).join('')+(hit.length>70?'<p>Noch '+(hit.length-70)+' weitere. Nutze die Suche.</p>':hit.length?'':'<p>Nichts gefunden.</p>');
+const rank=(a,b)=>(meta(b[0]).iq??-1)-(meta(a[0]).iq??-1)||(meta(b[0]).at||0)-(meta(a[0]).at||0);
+function row([v,t,c],n){const m=meta(v),id=plain(v),d=dept(v),or=isOr(prov());
+  const info=c?(c[0]<0?'Preis je nach Modell':euro(c[0])+' $ rein, '+euro(c[1])+' $ raus je 1 Mio.'):SKILL[id]||(NAME[d]||d);
+  return'<button type="button" class="mo" data-v="'+esc(v)+'" aria-pressed="'+(v===mdl)+'">'+(n?'<span class="rk m'+n+'">'+n+'</span>':badge(t,34,LOGO.includes(d)?d+'/':v))+'<span><b>'+esc(t)+'</b><small>'+(or&&!c?'<span class="free">Gratis</span> · ':'')+esc(info)+'</small></span>'+(m.iq!=null?'<span class="pt" title="Punkte im Intelligenz-Test">'+(m.est?'~':'')+Math.round(m.iq)+'<i style="--w:'+Math.min(100,m.iq/70*100)+'"></i></span>':'')+'</button>'}
+function opts(){
+  const q=$('find').value.toLowerCase().split(/\s+/).filter(Boolean),all=P[prov()].models.filter(m=>!['auto','boss'].includes(plain(m[0]))),hit=all.filter(m=>q.every(t=>(m[0]+' '+m[1]+' '+(NAME[dept(m[0])]||'')).toLowerCase().includes(t))).sort(rank),box=$('mlist').querySelector('.opts');
+  $('mlist').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  if(!hit.length){box.innerHTML='<p>Nichts gefunden.</p>';return}
+  if(view==='top'||q.length){const has=hit.filter(m=>meta(m[0]).iq!=null),no=hit.filter(m=>meta(m[0]).iq==null),show=(q.length?hit:has).slice(0,60);
+    box.innerHTML=(q.length?'':'<p>Punkte aus dem Intelligenz-Test von Artificial Analysis. „~“ heißt geschätzt.</p>')+(show.length?show.map((m,i)=>row(m,q.length?0:i+1)).join(''):'<p>Für diese Modelle gibt es noch keine Testergebnisse.</p>')+(!q.length&&no.length?'<p>Ohne Testergebnis, neueste zuerst:</p>'+no.slice(0,30).map(m=>row(m)).join('')+(no.length>30?'<p>Noch '+(no.length-30)+' weitere. Nutze die Suche.</p>':''):hit.length>60?'<p>Such genauer, es gibt noch mehr Treffer.</p>':'');return}
+  const g={},few={};for(const m of hit){const k=dept(m[0]);few[k]=few[k]||LOGO.includes(k)||!!m[2]===false||meta(m[0]).iq!=null}for(const m of hit){const k=dept(m[0]);(g[few[k]?k:'weitere']??=[]).push(m)}
+  const best=l=>Math.max(...l.map(m=>meta(m[0]).iq??-1)),big=k=>LOGO.includes(k)?1:0;
+  box.innerHTML=Object.entries(g).sort(([a,x],[b,y])=>(a==='weitere')-(b==='weitere')||(a==='openrouter')-(b==='openrouter')||best(y)-best(x)||big(b)-big(a)||y.length-x.length).map(([k,l],i)=>{const b=best(l),fr=isOr(prov())?l.filter(m=>!m[2]).length:0,nm=NAME[k]&&k!=='openrouter'?NAME[k]:k==='openrouter'?'OpenRouter':k==='weitere'?'Weitere Anbieter':k[0].toUpperCase()+k.slice(1);
+    return'<details class="dep" style="--i:'+Math.min(i,10)+'"'+(l.some(m=>m[0]===mdl)?' open':'')+' data-k="'+esc(k)+'"><summary>'+badge(nm,38,k+'/')+'<span><b>'+esc(nm)+'</b><small>'+l.length+(l.length===1?' Modell':' Modelle')+(fr?', '+(fr===l.length?'alle':fr)+' gratis':'')+'</small></span>'+(b>=0?'<span class="pt">'+(meta(l[0][0]).est?'~':'')+Math.round(b)+'<i style="--w:'+Math.min(100,b/70*100)+'"></i></span>':'')+CH+'</summary><div></div></details>'}).join('');
+  box.querySelectorAll('.dep').forEach(d=>{const fill=()=>{const z=d.lastChild;if(d.open&&!z.firstChild)z.innerHTML=g[d.dataset.k].slice(0,60).map(m=>row(m)).join('')};d.ontoggle=fill;fill()});
 }
+/* Auto-Wahl: erkennt auf dem Gerät, worum es geht. Kostet keine extra Anfrage. */
+const KIND={code:['Programmieren',/```|\b(luau?|java|python|html|css|sql|json|api|bugs?|skripte?|scripts?|codes?|coden|programmier\w*|funktion\w*|function|variable\w*|remoteevent|datastore|gui|debug\w*|error|fehlermeldung|localscript|compiler)\b|fehler in/i],logic:['Knobeln und Planen',/\b(rechne|berechne|mathe\w*|gleichung|beweis\w*|wahrscheinlich\w*|logik|logisch|analysier\w*|vergleich\w*|strategie|plane?|konzept|warum|wieso|erkläre?|unterschied)\b|\d\s*[+*/^=]\s*\d/i],text:['Texte und Ideen',/\b(schreib\w*|text|geschichte|story|gedicht|ideen?|namen?|titel|caption|übersetz\w*|formulier\w*|zusammenfass\w*|fass\w*|email|e-mail|tiktok|witz)\b/i]};
+function sense(c){const u=c.msgs.filter(m=>m.role==='user').map(m=>m.content),t=u.at(-1)||'';
+  for(const k in KIND)if(KIND[k][1].test(t))return k;
+  if(t.length<60&&u.length>1){for(let i=u.length-2;i>=0&&i>u.length-5;i--)for(const k in KIND)if(KIND[k][1].test(u[i]))return k}
+  return t.length>400?'logic':'quick'}
+const FIT={code:['z-ai/glm-5.3','particle-ai/particle-1','recursive/flint-v1.1','prime-intellect/intellect-4','nvidia/nemotron-3-ultra-550b-a55b'],logic:['z-ai/glm-5.3','nvidia/nemotron-3-ultra-550b-a55b','prime-intellect/intellect-4','google/gemma-4-31b-it'],text:['google/gemma-4-31b-it','z-ai/glm-5.3','nvidia/nemotron-3-ultra-550b-a55b','google/gemma-4-26b-a4b-it'],quick:['google/gemma-4-26b-a4b-it','google/gemma-4-31b-it','nvidia/nemotron-3.5-lightning','z-ai/glm-5.3']};
+function choose(p,kind){
+  const l=P[p].models.filter(m=>!['auto','boss','openrouter/free'].includes(plain(m[0])));
+  if(isOr(p)){const free=l.filter(m=>!m[2]).map(m=>m[0]),a=FIT[kind].map(id=>free.find(v=>plain(v)===id+':free')).filter(Boolean);return[...a.slice(0,3),(p==='or'?'':p+'::')+'openrouter/free']}
+  const small=/flash|mini|haiku|lite|instant|nano|small|lightning|8b|20b/i,r=[...l].sort((a,b)=>(kind==='quick'?small.test(b[0])-small.test(a[0]):0)||rank(a,b));return r.slice(0,3).map(m=>m[0])}
+const viaBox=v=>'<div class="via">'+badge(v.name,24,v.id.includes('::')&&!LOGO.includes(maker(v.id))?v.id:v.id)+'<span><b>'+esc(v.name)+'</b> · '+esc(v.why)+'</span></div>';
 function hint(p){const h=$('h-'+p);if(!h)return;const w=wrong(p,keys[p]);h.className='hint'+(w?' bad':'');h.textContent=w?w+' ':'';
   if(P[p].site){const a=document.createElement('a');a.href=P[p].site;a.target='_blank';a.rel='noopener';a.textContent='Key bei '+P[p].firm+' holen';h.append(a)}
   const d=$('d-'+p),t=$('t-'+p);d.className='dot'+(w?' no':keys[p]?' ok':'');t.textContent=w?'Falscher Key':keys[p]?'Key …'+keys[p].slice(-4)+' eingetragen':'Noch kein Key'}
-function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,paidOr,mname:s.mname,last,model:mdl,think,color,mode,flip,asked,sys:$('sys').value})}
+function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,paidOr,mname:s.mname,last,model:mdl,v:2,think,color,mode,flip,asked,sys:$('sys').value})}
 function drawApis(neu,offen){
   $('apis').innerHTML=Object.entries(P).map(([p,x])=>'<details class="api'+(p===neu?' neu':'')+'" data-p="'+esc(p)+'"'+(p===offen?' open':'')+'><summary>'+badge(x.firm||x.name,38,p+'::')+'<span><b>'+esc(x.name)+'</b><small id="t-'+p+'"></small></span><span class="dot" id="d-'+p+'"></span></summary><div><input class="nm" id="n-'+p+'" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+esc(x.firm||'Meine API')+' 1"><input id="k-'+p+'" type="password" autocomplete="off" aria-label="Key für '+esc(x.name)+'" placeholder="'+(isOr(p)?'sk-or-…':'API-Key')+'"><p class="hint" id="h-'+p+'"></p>'+(isOr(p)?'<label class="sel"><span><b>Bezahl-Modelle zeigen</b><small>Braucht Guthaben auf diesem Konto</small></span><input type="checkbox" data-paid="'+p+'"'+((p==='or'?paidOr:apis.find(a=>a.id===p)?.paid)?' checked':'')+'></label>':'')+'<div class="two"><button type="button" data-do="test">Prüfen</button>'+(p==='or'?'':'<button type="button" class="red" data-do="weg">Entfernen</button>')+'</div></div></details>').join('');
   for(const p in P){$('n-'+p).value=P[p].name;$('n-'+p).oninput=()=>{const v=$('n-'+p).value.trim()||P[p].firm||'Eigene API',a=apis.find(a=>a.id===p);P[p].name=v;if(a)a.name=v;document.querySelector('.api[data-p="'+p+'"] summary b').textContent=v;models();keepSet()};$('k-'+p).value=keys[p]||'';$('k-'+p).oninput=()=>{keys[p]=$('k-'+p).value.trim();hint(p)};hint(p)}
@@ -376,15 +425,17 @@ drawApis();
 $('keep').checked=Object.values(keys).some(Boolean);$('sys').value=s.sys||'';
 $('think').ariaPressed=String(think);
 $('think').onclick=()=>{think=!think;$('think').setAttribute('aria-pressed',think);keepSet()};
-$('mbtn').onclick=()=>{const open=$('mlist').hidden;$('mlist').hidden=!open;$('mbtn').setAttribute('aria-expanded',open)};
-$('mlist').onclick=e=>{const w=e.target.closest('[data-api]');
+$('mbtn').onclick=()=>{inp.blur();view='dep';models();$('pick').classList.remove('bye');$('pick').showModal();$('pick').scrollTop=0};
+const pickShut=()=>{const d=$('pick');if(!d.open)return;if(calm)return d.close();d.classList.add('bye');setTimeout(()=>{d.close();d.classList.remove('bye')},230)};
+$('px').onclick=pickShut;$('pick').onclick=e=>{if(e.target===$('pick')&&e.clientY<$('pick').getBoundingClientRect().top)pickShut()};
+$('mlist').onclick=e=>{const vw=e.target.closest('[data-view]');if(vw){view=vw.dataset.view;opts();return}const w=e.target.closest('[data-api]');
   if(w){const q=w.dataset.api,l=P[q].models;mdl=l.some(m=>m[0]===last[q])?last[q]:l[0]?.[0]||mdl;const t=$('mlist').querySelector('.tabs').scrollLeft;models();keepSet();const n=$('mlist').querySelector('.tabs');n.scrollLeft=t;n.querySelector('[aria-selected=true]').scrollIntoView({block:'nearest',inline:'nearest'});return}
-  const b=e.target.closest('[data-v]');if(!b)return;mdl=b.dataset.v;$('mlist').hidden=true;$('mbtn').setAttribute('aria-expanded','false');models();keepSet()};
-document.addEventListener('click',e=>{if(e.target.isConnected&&!e.target.closest('.bar'))$('mlist').hidden=true});
+  const b=e.target.closest('[data-v]');if(!b)return;mdl=b.dataset.v;pickShut();setTimeout(()=>{models();keepSet()},calm?0:120)};
+
 models();
 fetch('https://openrouter.ai/api/v1/models').then(x=>x.json()).then(j=>{
   const price=m=>{const a=+m.pricing?.prompt*1e6,b=+m.pricing?.completion*1e6;return m.id.endsWith(':free')||(a===0&&b===0)?0:[+a.toFixed(3),+b.toFixed(3)]};
-  shop=j.data.filter(m=>!m.id.startsWith('~')&&!/batch/i.test(m.id+m.name)&&!['scaledown/toolcall:free','openrouter/free'].includes(m.id)&&(!m.architecture?.output_modalities||m.architecture.output_modalities.join()==='text')).map(m=>{INFO[m.id]=(m.description||'').slice(0,200);return[m.id,m.name.replace(/\s*\(free\)/i,'').replace(/^[^:]+:\s*/,'').trim(),price(m)]}).sort((a,b)=>!!a[2]-!!b[2]);
+  shop=j.data.filter(m=>!m.id.startsWith('~')&&!/batch/i.test(m.id+m.name)&&!['scaledown/toolcall:free','openrouter/free'].includes(m.id)&&(!m.architecture?.output_modalities||m.architecture.output_modalities.join()==='text')).map(m=>{INFO[m.id]=(m.description||'').slice(0,200);const a=m.benchmarks?.artificial_analysis||{},e=(m.benchmarks?.design_arena||[]).find(x=>x.arena==='models'&&x.category==='codecategories')?.elo;const iq=a.intelligence_index??(a.coding_agent_index!=null?a.coding_agent_index+3:e?Math.max(1,e*.164-186):null);META[m.id]={iq,est:a.intelligence_index==null,at:m.created};TAIL[norm(m.id)]??=m.id;return[m.id,m.name.replace(/\s*\(free\)/i,'').replace(/^[^:]+:\s*/,'').trim(),price(m)]}).sort((a,b)=>!!a[2]-!!b[2]);
   Object.keys(P).filter(isOr).forEach(stock);models()}).catch(()=>{});
 
 /* Text darstellen */
@@ -426,7 +477,7 @@ function side(on){B.classList.toggle('open',on);if(on){inp.blur();list()}}
 function open(c){
   if(typeof jelEnd==='function')jelEnd();
   ctl?.abort();cur=c;msgs.innerHTML='';B.classList.toggle('fresh',!c);$('ttl').textContent=c?title(c):'';
-  if(c){c.msgs.forEach(m=>m.role==='user'?user(m.content):answer(m.content,m.crew));if(c.msgs.at(-1)?.role==='user')again('Hier fehlt noch die Antwort.')}
+  if(c){c.msgs.forEach(m=>m.role==='user'?user(m.content):answer(m.content,m.crew,m.via));if(c.msgs.at(-1)?.role==='user')again('Hier fehlt noch die Antwort.')}
   else start();
   stick=true;bottom();list();gwake();
 }
@@ -436,7 +487,7 @@ function start(){
     ['Luau-Skript für einen Shop-Button','5 Ideen für ein Roblox-Spiel','Finde den Fehler in meinem Code:'].map((x,i)=>'<button type="button" data-act="say" style="--i:'+i+'">'+x+'</button>').join('')+'</div></div>';
 }
 function user(t,neu){const d=document.createElement('div');d.className='u'+(neu?' new':'');d.textContent=t;msgs.append(d);return d}
-function answer(t,crew){const d=document.createElement('div');d.className='a still'+(crew?' led':'');d.innerHTML=WAVE+'<div class="crew">'+(crew||[]).map(card).join('')+'</div><div class="txt">'+md(t)+'</div>';acts(d,t);msgs.append(d);return d}
+function answer(t,crew,via){const d=document.createElement('div');d.className='a still'+(crew?' led':'');d.innerHTML=WAVE+(via?viaBox(via):'')+'<div class="crew">'+(crew||[]).map(card).join('')+'</div><div class="txt">'+md(t)+'</div>';acts(d,t);msgs.append(d);return d}
 function acts(d,t){msgs.querySelectorAll('[data-act=redo]').forEach(b=>b.remove());const x=document.createElement('div');x.className='acts';x.innerHTML='<button type="button" data-act="copy">Kopieren</button><button type="button" data-act="redo">Neu antworten</button>';x.raw=t;d.append(x)}
 function again(t){const d=document.createElement('div');d.className='err';d.textContent=t;const x=document.createElement('div');x.className='acts';x.innerHTML='<button type="button" data-act="retry">Nochmal versuchen</button>';d.append(x);msgs.append(d);bottom()}
 function bottom(){if(stick)log.scrollTop=log.scrollHeight}
@@ -455,7 +506,7 @@ function send(){
   cur.msgs.push({role:'user',content:t});$('ttl').textContent=title(cur);store();
   inp.value='';size();user(t,true);burst();ask();
 }
-const nameOf=id=>id==='openrouter/free'?'Automatisch gratis':((shop||FREE).find(m=>m[0]===id)||[0,id.split('/').pop()])[1];
+const nameOf=id=>id==='openrouter/free'?'Zufällig gratis':((shop||FREE).find(m=>m[0]===id)||[0,id.split('/').pop()])[1];
 const card=(w,i)=>'<details style="--i:'+i+'"><summary>'+badge(nameOf(w.id),34,w.id)+'<span><b>'+esc(nameOf(w.id))+'</b><small>'+esc(w.task)+'</small></span><span class="st '+w.st+'">'+(w.st==='ok'?'✓':w.st==='no'?'!':'')+'</span></summary><div>'+esc(w.text||(w.st==='no'?'Hat nicht geantwortet.':'Arbeitet noch …'))+'</div></details>';
 /* Eine ganze Antwort holen, ohne sie live anzuzeigen */
 async function call(id,messages,me,ms){
@@ -499,7 +550,7 @@ async function ask(){
   const c=cur,p=prov(),me=ctl=new AbortController();me.key=keys[p];button();list();
   const box=document.createElement('div');const led=plain(mdl)==='boss';box.className='a new busy'+(led?' led':'');box.innerHTML=WAVE+'<div class="crew"></div><div class="why"></div><div class="txt"><span class="shine">Moment, ich überlege …</span></div>';msgs.append(box);stick=true;bottom();
   const body=box.querySelector('.txt'),mind=box.querySelector('.why');
-  let crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,fail='',rd,last=0,raf=0;
+  let via=null,crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,fail='',rd,last=0,raf=0;
   /* Neue Buchstaben blenden weich ein */
   const paint=full=>{
     if(thought){if(!mind.firstChild)mind.innerHTML='<details><summary></summary><div></div></details>';const q=mind.querySelector('summary');q.textContent=out||full?'Gedankengang':'Denkt nach …';q.className=out||full?'':'shine';mind.querySelector('div').textContent=thought;if(!out&&!full)body.textContent=''}
@@ -533,8 +584,15 @@ async function ask(){
       const x=await Promise.race([stop,lead(c,me,sys,t=>{body.querySelector('.shine').textContent=t},show)]);
       use=x.boss;messages=x.messages;crew=x.crew.length?x.crew:null;
     }
-    const r=await Promise.race([stop,fetch(P[p].url,{method:'POST',headers:{'Content-Type':'application/json',...heads(P[p].url,keys[p])},
-      body:JSON.stringify({model:plain(use),stream:true,...(think&&isOr(p)?{reasoning:{enabled:true}}:{}),messages})})]);
+    const ask1=id=>Promise.race([stop,fetch(P[p].url,{method:'POST',headers:{'Content-Type':'application/json',...heads(P[p].url,keys[p])},
+      body:JSON.stringify({model:plain(id),stream:true,...(think&&isOr(p)?{reasoning:{enabled:true}}:{}),messages})})]);
+    let r;
+    if(plain(use)==='auto'){
+      const kind=sense(c),l=choose(p,kind),why=KIND[kind]?.[0]||'Schnelle Frage';if(!l.length)throw Error('Für diese API sind keine Modelle geladen. Tipp in den Einstellungen auf „Prüfen“.');
+      for(let i=0;i<l.length;i++){use=l[i];via={id:use,name:(P[p].models.find(m=>m[0]===use)||[0,plain(use)])[1],why:why+(i?', Ersatz':'')};box.querySelector('.crew').insertAdjacentHTML('beforebegin',viaBox(via));if(i)box.querySelector('.via').remove();
+        r=await ask1(use);if(r.ok||![404,408,429,500,502,503].includes(r.status)||i===l.length-1)break;
+        if(r.status===429&&/per-day/i.test(await r.clone().text()))break}
+    }else r=await ask1(use);
     if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw Error((why[r.status]||'Fehler '+r.status+'.')+(m?' ('+m+')':''))}
     rd=r.body.getReader();const dec=new TextDecoder();let buf='';
     for(;;){const{value,done}=await Promise.race([stop,rd.read()]);if(done)break;buf+=dec.decode(value,{stream:true});const q=buf.split('\n');buf=q.pop();q.forEach(line)}
@@ -545,7 +603,7 @@ async function ask(){
   if(me.signal.aborted)rd?.cancel().catch(()=>{});
   else if(out&&!document.hidden)await Promise.race([typed,stop.catch(()=>{})]);
   cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',hide);
-  if(out){c.msgs.push({role:'assistant',content:out,...(crew?{crew:crew.map(w=>({...w,text:w.text.slice(0,4000)}))}:{})});store()}
+  if(out){c.msgs.push({role:'assistant',content:out,...(via?{via}:{}),...(crew?{crew:crew.map(w=>({...w,text:w.text.slice(0,4000)}))}:{})});store()}
   if(ctl===me)ctl=null;button();
   if(c!==cur)return;
   if(out){paint(true);box.classList.replace('busy','still');acts(box,out)}else box.remove();
@@ -717,7 +775,7 @@ const gwake=()=>{if(!gl&&!document.hidden){gt=0;gl=requestAnimationFrame(gloop)}
 new ResizeObserver(()=>{gfit();gwake()}).observe(gc);document.addEventListener('visibilitychange',gwake);
 const gpos=e=>{const z=gc.getBoundingClientRect();return{x:e.clientX-z.left,y:e.clientY-z.top}};
 let gclick=false;
-$('app').addEventListener('pointerdown',e=>{if(e.target.closest('#mlist,#ask,header'))return;const q=gpos(e);G.idle=0;
+$('app').addEventListener('pointerdown',e=>{if(e.target.closest('#ask,header'))return;const q=gpos(e);G.idle=0;
   if(!G.on||!document.querySelector('.spot')||Math.hypot(q.x-G.c.x,q.y-G.c.y)>G.r*1.15||e.button)return;
   gclick=true;G.held={x:q.x,y:q.y,id:e.pointerId,x0:q.x,y0:q.y,far:0,at:G.t,dir:0};G.snap=Math.hypot(G.c.x-ghome().x,G.c.y-ghome().y)>G.r*2;
   for(const a of G.p){const d=Math.hypot(a.x-q.x,a.y-q.y);a.w=Math.exp(-((d/(G.r*.72))**2));a.ox=a.x-q.x;a.oy=a.y-q.y}
