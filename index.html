@@ -202,6 +202,9 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
 .sw i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,hsl(var(--b) 92% 66%),hsl(calc(var(--b) + 38) 95% 72%));transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
 .sw [data-c=auto] i{background:conic-gradient(#ff6b8b,#ffd166,#5fe39a,#5cc8ff,#b38bff,#ff6b8b)}
 .sw [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:3px;transform:scale(.88)}
+#mlist h4{margin:12px 10px 4px;font-size:14px;color:var(--soft);font-weight:600}#mlist p{margin:10px;color:var(--dim);font-size:14px}
+#find{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:4px;font-size:16px;outline:0}#find:focus{border-color:var(--acc)}
+.api .sel{padding:12px 0 2px}
 .tabs{position:sticky;top:-6px;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-6px -6px 4px;padding:8px;background:var(--card);border-bottom:1px solid var(--line)}
 #mlist .tabs button{display:flex;width:auto;flex:none;min-height:44px;gap:8px;padding:0 14px 0 8px;border-radius:22px;border:1px solid var(--line);font-size:14px;animation:none;max-width:180px}
 #mlist .tabs span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -252,7 +255,7 @@ const preview=self!==top||/claude/.test(location.hostname);$('warn').hidden=!pre
 /* Anbieter */
 const P={or:{name:'OpenRouter',url:'https://openrouter.ai/api/v1/chat/completions',site:'https://openrouter.ai/keys',
   models:[['openrouter/free','Automatisch gratis'],['boss','Boss'],['google/gemma-4-31b-it:free','Gemma 4 31B'],['google/gemma-4-26b-a4b-it:free','Gemma 4 26B A4B'],['z-ai/glm-5.3:free','GLM 5.3'],['nvidia/nemotron-3-ultra-550b-a55b:free','Nemotron 3 Ultra'],['nvidia/nemotron-3.5-super-vl:free','Nemotron 3.5 Super VL'],['nvidia/nemotron-3.5-lightning:free','Nemotron 3.5 Lightning'],['prime-intellect/intellect-4:free','INTELLECT-4'],['particle-ai/particle-1:free','Particle-1'],['recursive/flint-v1.1:free','Flint 1.1'],['liquid/lfm-3-1.7b:free','LFM3-1.7B']]}};
-const LOGO=['google','nvidia','openrouter','z-ai','liquid','meta-llama','mistralai','qwen','deepseek','openai','tencent','moonshotai','groq','gemini','cerebras','claude'];
+const LOGO=['google','nvidia','openrouter','z-ai','liquid','meta-llama','mistralai','qwen','deepseek','openai','tencent','moonshotai','groq','gemini','cerebras','claude','anthropic','x-ai','cohere','perplexity','minimax','microsoft','amazon','baidu','bytedance-seed','xiaomi','stepfun','ai21','inception','nousresearch'];
 const NAME={boss:'Verteilt die Arbeit an die besten Modelle',openrouter:'Sucht selbst ein passendes Modell',nvidia:'NVIDIA',google:'Google','z-ai':'Z.ai',liquid:'Liquid AI','prime-intellect':'Prime Intellect',recursive:'Recursive',scaledown:'ScaleDown','particle-ai':'Particle AI'};
 /* Stärken laut Beschreibung der Anbieter */
 const SKILL={'z-ai/glm-5.3:free':'Schwere Programmierung und lange Aufgaben','nvidia/nemotron-3-ultra-550b-a55b:free':'Tiefes Nachdenken, Planen und Leiten','particle-ai/particle-1:free':'Programmieren, sparsam und zielstrebig','recursive/flint-v1.1:free':'Programmieren mit vielen Schritten','prime-intellect/intellect-4:free':'Lange Aufgaben selbstständig lösen','google/gemma-4-31b-it:free':'Allrounder für Texte, Ideen und Erklärungen','google/gemma-4-26b-a4b-it:free':'Schneller Allrounder','nvidia/nemotron-3.5-lightning:free':'Sehr schnell für kleine Aufgaben','nvidia/nemotron-3.5-super-vl:free':'Bilder und Dokumente, solider Allrounder','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free':'Bilder, Ton und Zusammenhänge','liquid/lfm-3-1.7b:free':'Winzig, für kurze strukturierte Antworten'};
@@ -262,18 +265,24 @@ const s=load('ds-set',{}),keys=s.keys||{};
 let mdl=(s.model&&!s.model.startsWith('ds|')?s.model.split('|').pop():'')||'openrouter/free';
 let think=!!s.think;
 /* Weitere Anbieter: ein Key pro Anbieter */
-const PRE={claude:['Claude','https://api.anthropic.com/v1','https://platform.claude.com/settings/keys','Braucht Guthaben'],groq:['Groq','https://api.groq.com/openai/v1','https://console.groq.com/keys','Gratis-Limit'],gemini:['Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai','https://aistudio.google.com/apikey','Gratis-Limit, ab 18'],mistral:['Mistral','https://api.mistral.ai/v1','https://console.mistral.ai/api-keys','Kann kosten'],deepseek:['DeepSeek','https://api.deepseek.com','https://platform.deepseek.com/api_keys','Braucht Guthaben'],cerebras:['Cerebras','https://api.cerebras.ai/v1','https://cloud.cerebras.ai','Kann kosten'],openai:['OpenAI','https://api.openai.com/v1','https://platform.openai.com/api-keys','Braucht Guthaben']};
+const PRE={or:['OpenRouter','https://openrouter.ai/api/v1','https://openrouter.ai/keys','Gratis und bezahlt'],claude:['Claude','https://api.anthropic.com/v1','https://platform.claude.com/settings/keys','Braucht Guthaben'],groq:['Groq','https://api.groq.com/openai/v1','https://console.groq.com/keys','Gratis-Limit'],gemini:['Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai','https://aistudio.google.com/apikey','Gratis-Limit, ab 18'],mistral:['Mistral','https://api.mistral.ai/v1','https://console.mistral.ai/api-keys','Kann kosten'],deepseek:['DeepSeek','https://api.deepseek.com','https://platform.deepseek.com/api_keys','Braucht Guthaben'],cerebras:['Cerebras','https://api.cerebras.ai/v1','https://cloud.cerebras.ai','Kann kosten'],openai:['OpenAI','https://api.openai.com/v1','https://platform.openai.com/api-keys','Braucht Guthaben']};
 const last=s.last||{};
 let apis=(s.apis||[]).filter(a=>a?.id&&/^https:/.test(a.base));
-const mount=a=>{P[a.id]={name:a.name,url:a.base+'/chat/completions',base:a.base,site:PRE[a.id]?.[2],firm:PRE[a.id]?.[0],models:(a.models||[]).map(m=>[a.id+'::'+m,m.replace(/^.*\//,'')])}};
+/* Mehrere Keys pro Anbieter: "groq", "groq~2", … */
+const kind=p=>p.split('~')[0],isOr=p=>kind(p)==='or';
+let shop=null,paidOr=!!s.paidOr;
+const FREE=P.or.models.slice(2);
+function stock(p){const paid=p==='or'?paidOr:apis.find(a=>a.id===p)?.paid,pre=p==='or'?'':p+'::';
+  P[p].models=[['openrouter/free','Automatisch gratis'],['boss','Boss'],...(shop?shop.filter(m=>paid||!m[2]):FREE)].map(m=>[pre+m[0],m[1],m[2]])}
+const mount=a=>{const k=PRE[kind(a.id)];P[a.id]={name:a.name,url:a.base+'/chat/completions',base:a.base,site:k?.[2],firm:k?.[0],models:(a.models||[]).map(m=>[a.id+'::'+m,m.replace(/^.*\//,'')])};if(isOr(a.id))stock(a.id)};
 apis.forEach(mount);P.or.firm='OpenRouter';if(s.orName)P.or.name=s.orName;
 const heads=(url,key)=>({Authorization:'Bearer '+key,...(url.startsWith('https://api.anthropic.com/')?{'anthropic-dangerous-direct-browser-access':'true',...(url.endsWith('/models')?{'x-api-key':key,'anthropic-version':'2023-06-01'}:{})}:{})});
-const prov=()=>mdl.includes('::')?mdl.split('::')[0]:'or',plain=id=>id.includes('::')?id.slice(id.indexOf('::')+2):id;
-const wrong=(p,k)=>!k?'':/^sk-mel-/.test(k)?'Das ist ein Melious-Key. Der geht hier nicht.':p==='or'&&!k.startsWith('sk-or-')?'Das ist kein OpenRouter-Key. Der beginnt mit sk-or-.':p!=='or'&&k.startsWith('sk-or-')?'Das ist ein OpenRouter-Key. Er gehört zu OpenRouter.':'';
+const prov=()=>{const p=mdl.includes('::')?mdl.split('::')[0]:'or';return P[p]?p:'or'},plain=id=>id.includes('::')?id.slice(id.indexOf('::')+2):id;
+const wrong=(p,k)=>!k?'':/^sk-mel-/.test(k)?'Das ist ein Melious-Key. Der geht hier nicht.':isOr(p)&&!k.startsWith('sk-or-')?'Das ist kein OpenRouter-Key. Der beginnt mit sk-or-.':!isOr(p)&&k.startsWith('sk-or-')?'Das ist ein OpenRouter-Key. Er gehört zu OpenRouter.':'';
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hue=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360;
-const maker=id=>id.split(id.includes('::')?'::':'/')[0].replace(/^mistral$/,'mistralai'),tone=id=>HUE[maker(id)]??hue(maker(id));
-const badge=(t,z,id)=>{const m=maker(id),l=LOGO.includes(m);if(m==='boss')return '<span class="bd" style="background:linear-gradient(135deg,#ffe27a,#ffa51f);width:'+z+'px;height:'+z+'px"><svg viewBox="0 0 24 24"><path d="M3 7l5 5 4-8 4 8 5-5-2 12H5z"/></svg></span>';return '<span class="bd'+(l?' logo':'')+'" style="--b:'+tone(id)+';width:'+z+'px;height:'+z+'px">'+(l?'<img alt="" src="logos/'+m+'.svg">':esc(t.replace(/^\W+/,'')[0]||'?').toUpperCase())+'</span>'};
+const maker=id=>{if(id.includes('::')){const k=kind(id.split('::')[0]);return k==='or'?maker(plain(id)||'openrouter/x'):k.replace(/^mistral$/,'mistralai')}return id.split('/')[0]},tone=id=>HUE[maker(id)]??hue(maker(id));
+const badge=(t,z,id)=>{const m=maker(id),l=LOGO.includes(m);if(m==='boss')return '<span class="bd" style="background:linear-gradient(135deg,#ffe27a,#ffa51f);width:'+z+'px;height:'+z+'px"><svg viewBox="0 0 24 24"><path d="M3 7l5 5 4-8 4 8 5-5-2 12H5z"/></svg></span>';return '<span class="bd'+(l?' logo':'')+'" style="--b:'+tone(id)+';width:'+z+'px;height:'+z+'px">'+(l?'<img alt="" loading="lazy" src="logos/'+m+'.svg">':esc(t.replace(/^\W+/,'')[0]||'?').toUpperCase())+'</span>'};
 const CH='<svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg>';
 const INFO={};
 const COL=[['200','Eis'],['168','Türkis'],['225','Blau'],['265','Lila'],['325','Pink'],['8','Rot'],['34','Gold'],['140','Grün'],['auto','Je nach Modell']];
@@ -286,26 +295,38 @@ const theme=()=>color==='auto'?tone(mdl):+color;
 const paintHue=()=>{document.documentElement.style.setProperty('--h',theme());$('sw').innerHTML=COL.map(([c,n])=>'<button type="button" data-c="'+c+'" aria-label="'+n+'" title="'+n+'" aria-pressed="'+(c===color)+'"><i style="--b:'+c+'"></i></button>').join('')};
 $('sw').onclick=e=>{const b=e.target.closest('[data-c]');if(b){color=b.dataset.c;paintHue();keepSet()}};
 function models(){
-  const L=Object.values(P).flatMap(x=>x.models),cur=L.find(x=>x[0]===mdl)||L[0];mdl=cur[0];paintHue();B.classList.toggle('boss',mdl==='boss');
+  /* Gemerktes Modell behalten, bis die Liste geladen ist */
+  if(isOr(prov())&&!shop&&!P[prov()].models.some(m=>m[0]===mdl))P[prov()].models.push([mdl,s.mname||plain(mdl).split('/').pop(),0]);
+  const L=[...P[prov()].models,...P.or.models],cur=L.find(x=>x[0]===mdl)||L[0];mdl=cur[0];paintHue();B.classList.toggle('boss',plain(mdl)==='boss');s.mname=cur[1];
   $('mbtn').innerHTML=badge(cur[1],24,cur[0])+'<span>'+esc(cur[1])+'</span>'+CH;
   const p=prov(),x=P[p];last[p]=mdl;
-  const tabs=Object.keys(P).length>1?'<div class="tabs" role="tablist" aria-label="API wechseln">'+Object.entries(P).map(([q,y])=>'<button type="button" role="tab" data-api="'+esc(q)+'" aria-selected="'+(q===p)+'">'+badge(y.firm||y.name,24,q==='or'?'openrouter':q+'::')+'<span>'+esc(y.name)+'</span></button>').join('')+'</div>':'';
-  $('mlist').innerHTML=tabs+'<div class="opts">'+x.models.map(([v,t],i)=>'<button style="--n:'+Math.min(i,10)+'" type="button" role="option" data-v="'+esc(v)+'" aria-selected="'+(v===mdl)+'">'+badge(t,34,v)+'<span><b>'+esc(t)+'</b><small>'+esc(SKILL[v]||(v.includes('::')?x.name:NAME[maker(v)]||maker(v)))+'</small></span></button>').join('')+'</div>';
+  const tabs=Object.keys(P).length>1?'<div class="tabs" role="tablist" aria-label="API wechseln">'+Object.entries(P).map(([q,y])=>'<button type="button" role="tab" data-api="'+esc(q)+'" aria-selected="'+(q===p)+'">'+badge(y.firm||y.name,24,q+'::')+'<span>'+esc(y.name)+'</span></button>').join('')+'</div>':'';
+  $('mlist').innerHTML=tabs+(x.models.length>14?'<input id="find" type="search" placeholder="Modell suchen" aria-label="Modell suchen" autocomplete="off">':'')+'<div class="opts"></div>';
+  opts('');if($('find'))$('find').oninput=()=>opts($('find').value);
+}
+const euro=n=>n.toLocaleString('de-DE',{maximumFractionDigits:n<1?3:2});
+function opts(q){const x=P[prov()],w=q.toLowerCase().split(/\s+/).filter(Boolean),hit=x.models.filter(m=>w.every(t=>(m[0]+' '+m[1]).toLowerCase().includes(t)));
+  let paid=false;
+  $('mlist').querySelector('.opts').innerHTML=hit.slice(0,70).map(([v,t,c],i)=>{const id=plain(v),h=c&&!paid?'<h4>Kostet Guthaben</h4>':'';paid||=!!c;
+    return h+'<button style="--n:'+Math.min(i,10)+'" type="button" role="option" data-v="'+esc(v)+'" aria-selected="'+(v===mdl)+'">'+badge(t,34,v)+'<span><b>'+esc(t)+'</b><small>'+esc(c?(c[0]<0?'Preis je nach Modell':euro(c[0])+' $ rein, '+euro(c[1])+' $ raus je 1 Mio. Tokens'):SKILL[id]||(isOr(prov())?NAME[maker(v)]||maker(v):x.name))+'</small></span></button>'}).join('')+(hit.length>70?'<p>Noch '+(hit.length-70)+' weitere. Nutze die Suche.</p>':hit.length?'':'<p>Nichts gefunden.</p>');
 }
 function hint(p){const h=$('h-'+p);if(!h)return;const w=wrong(p,keys[p]);h.className='hint'+(w?' bad':'');h.textContent=w?w+' ':'';
   if(P[p].site){const a=document.createElement('a');a.href=P[p].site;a.target='_blank';a.rel='noopener';a.textContent='Key bei '+P[p].firm+' holen';h.append(a)}
   const d=$('d-'+p),t=$('t-'+p);d.className='dot'+(w?' no':keys[p]?' ok':'');t.textContent=w?'Falscher Key':keys[p]?'Key …'+keys[p].slice(-4)+' eingetragen':'Noch kein Key'}
-function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,last,model:mdl,think,color,mode,sys:$('sys').value})}
+function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,paidOr,mname:s.mname,last,model:mdl,think,color,mode,sys:$('sys').value})}
 function drawApis(neu,offen){
-  $('apis').innerHTML=Object.entries(P).map(([p,x])=>'<details class="api'+(p===neu?' neu':'')+'" data-p="'+esc(p)+'"'+(p===offen?' open':'')+'><summary>'+badge(x.firm||x.name,38,p==='or'?'openrouter':p+'::')+'<span><b>'+esc(x.name)+'</b><small id="t-'+p+'"></small></span><span class="dot" id="d-'+p+'"></span></summary><div><input class="nm" id="n-'+p+'" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+esc(x.firm||'Meine API')+' 1"><input id="k-'+p+'" type="password" autocomplete="off" aria-label="Key für '+esc(x.name)+'" placeholder="'+(p==='or'?'sk-or-…':'API-Key')+'"><p class="hint" id="h-'+p+'"></p><div class="two"><button type="button" data-do="test">Prüfen</button>'+(p==='or'?'':'<button type="button" class="red" data-do="weg">Entfernen</button>')+'</div></div></details>').join('');
+  $('apis').innerHTML=Object.entries(P).map(([p,x])=>'<details class="api'+(p===neu?' neu':'')+'" data-p="'+esc(p)+'"'+(p===offen?' open':'')+'><summary>'+badge(x.firm||x.name,38,p+'::')+'<span><b>'+esc(x.name)+'</b><small id="t-'+p+'"></small></span><span class="dot" id="d-'+p+'"></span></summary><div><input class="nm" id="n-'+p+'" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+esc(x.firm||'Meine API')+' 1"><input id="k-'+p+'" type="password" autocomplete="off" aria-label="Key für '+esc(x.name)+'" placeholder="'+(isOr(p)?'sk-or-…':'API-Key')+'"><p class="hint" id="h-'+p+'"></p>'+(isOr(p)?'<label class="sel"><span><b>Bezahl-Modelle zeigen</b><small>Braucht Guthaben auf diesem Konto</small></span><input type="checkbox" data-paid="'+p+'"'+((p==='or'?paidOr:apis.find(a=>a.id===p)?.paid)?' checked':'')+'></label>':'')+'<div class="two"><button type="button" data-do="test">Prüfen</button>'+(p==='or'?'':'<button type="button" class="red" data-do="weg">Entfernen</button>')+'</div></div></details>').join('');
   for(const p in P){$('n-'+p).value=P[p].name;$('n-'+p).oninput=()=>{const v=$('n-'+p).value.trim()||P[p].firm||'Eigene API',a=apis.find(a=>a.id===p);P[p].name=v;if(a)a.name=v;document.querySelector('.api[data-p="'+p+'"] summary b').textContent=v;models();keepSet()};$('k-'+p).value=keys[p]||'';$('k-'+p).oninput=()=>{keys[p]=$('k-'+p).value.trim();hint(p)};hint(p)}
 }
 /* Key prüfen und Modelle holen */
 const SKIP=/embed|whisper|tts|audio|image|imagen|veo|lyria|guard|moderation|rerank|ocr|transcri|realtime|sora|dall|live|aqa|robotic|computer-use|speech|orpheus/i;
+$('apis').onchange=e=>{const p=e.target.dataset.paid;if(p)setPaid(p,e.target.checked)};
+function setPaid(p,on){if(p==='or')paidOr=on;else apis.find(a=>a.id===p).paid=on;stock(p);models();keepSet()}
+const spent=i=>(typeof i.usage==='number'?' Verbraucht: '+euro(i.usage)+' $.':'')+(typeof i.limit_remaining==='number'?' Übrig bis zum Key-Limit: '+euro(i.limit_remaining)+' $.':'');
 async function probe(base,key,or){
   let r;try{r=await fetch(base+(or?'/key':'/models'),{headers:heads(base+(or?'/key':'/models'),key)})}catch{throw Error('Keine Verbindung. Adresse falsch, oder der Anbieter erlaubt keine Webseiten.')}
   if(!r.ok)throw Error([400,401,403].includes(r.status)?'Der Key wurde abgelehnt.':r.status===404?'Unter dieser Adresse gibt es keine Modell-Liste.':'Der Anbieter meldet Fehler '+r.status+'.');
-  const j=await r.json().catch(()=>({}));if(or)return[];
+  const j=await r.json().catch(()=>({}));if(or)return j.data||{};
   const l=(Array.isArray(j.data)?j.data:Array.isArray(j)?j:[]).map(m=>String(m.id||'')).filter(m=>m&&!SKIP.test(m)).slice(0,60);
   if(!l.length)throw Error('Keine Chat-Modelle gefunden.');return l}
 $('apis').onclick=async e=>{const b=e.target.closest('[data-do]');if(!b)return;const p=b.closest('.api').dataset.p,h=$('h-'+p),d=$('d-'+p),a=apis.find(a=>a.id===p);
@@ -313,26 +334,28 @@ $('apis').onclick=async e=>{const b=e.target.closest('[data-do]');if(!b)return;c
     apis=apis.filter(x=>x!==a);delete P[p];delete keys[p];drawApis();models();keepSet();return}
   hint(p);if(!keys[p]||wrong(p,keys[p])){if(!keys[p]){h.className='hint bad';h.textContent='Trag zuerst einen Key ein.'}return}
   b.disabled=true;d.className='dot run';
-  try{const l=await probe(p==='or'?'https://openrouter.ai/api/v1':a.base,keys[p],p==='or');if(a){a.models=l;mount(a);models();keepSet()}d.className='dot ok';h.className='hint';h.textContent='Key funktioniert.'+(a?' '+l.length+' Modelle geladen.':'')}
+  try{const or=isOr(p),l=await probe(or?PRE.or[1]:a.base,keys[p],or);if(a&&!or){a.models=l;mount(a);models();keepSet()}d.className='dot ok';h.className='hint';h.textContent='Key funktioniert.'+(or?spent(l):a?' '+l.length+' Modelle geladen.':'')}
   catch(x){d.className='dot no';h.className='hint bad';h.textContent=x.message}
   b.disabled=false};
 function addView(id){
   const box=$('add');
-  if(!id){box.innerHTML='<div class="tiles">'+Object.entries(PRE).filter(([p])=>!P[p]).map(([p,x],i)=>'<button type="button" data-add="'+p+'" style="--i:'+i+'">'+badge(x[0],34,p+'::')+'<span><b>'+x[0]+'</b><small>'+x[3]+'</small></span></button>').join('')+'<button type="button" data-add="own" style="--i:6"><span class="bd" style="width:34px;height:34px;--b:200">+</span><span><b>Eigene</b><small>Andere Adresse</small></span></button></div>';return}
+  if(!id){box.innerHTML='<div class="tiles">'+Object.entries(PRE).map(([p,x],i)=>'<button type="button" data-add="'+p+'" style="--i:'+i+'">'+badge(x[0],34,p+'::')+'<span><b>'+x[0]+'</b><small>'+x[3]+'</small></span></button>').join('')+'<button type="button" data-add="own" style="--i:8"><span class="bd" style="width:34px;height:34px;--b:200">+</span><span><b>Eigene</b><small>Andere Adresse</small></span></button></div>';return}
   const x=PRE[id];
-  box.innerHTML='<div class="form"><div class="who">'+(x?badge(x[0],34,id+'::')+x[0]:'Eigene API')+'</div>'+'<input id="a-name" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+(x?x[0]:'Meine API')+' 1">'+(x?'':'<input id="a-base" type="url" inputmode="url" aria-label="Adresse" placeholder="https://…/v1">')+'<input id="a-key" type="password" autocomplete="off" aria-label="API-Key" placeholder="API-Key einfügen"><p class="hint" id="a-hint"></p><div class="two"><button type="button" id="a-back">Zurück</button><button type="button" class="main" id="a-ok">Hinzufügen</button></div></div>';
+  const many=k=>Object.keys(P).filter(p=>kind(p)===k).length;
+  box.innerHTML='<div class="form"><div class="who">'+(x?badge(x[0],34,id+'::')+x[0]:'Eigene API')+'</div>'+'<input id="a-name" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+(x?x[0]+' '+(many(id)+1):'Meine API')+'">'+(x?'':'<input id="a-base" type="url" inputmode="url" aria-label="Adresse" placeholder="https://…/v1">')+'<input id="a-key" type="password" autocomplete="off" aria-label="API-Key" placeholder="API-Key einfügen"><p class="hint" id="a-hint"></p><div class="two"><button type="button" id="a-back">Zurück</button><button type="button" class="main" id="a-ok">Hinzufügen</button></div></div>';
   const say=(t,bad)=>{$('a-hint').className='hint'+(bad?' bad':'');$('a-hint').textContent=t};
   if(x)$('a-hint').innerHTML='<a target="_blank" rel="noopener" href="'+x[2]+'">Key bei '+x[0]+' holen</a>';else say('Klappt mit Anbietern im OpenAI-Format. Gib deinen Key nur Seiten, denen du vertraust.');
   $('a-back').onclick=()=>addView();
   $('a-ok').onclick=async()=>{
-    const key=$('a-key').value.trim(),name=$('a-name').value.trim()||(x?x[0]:'Eigene API');let base=x?x[1]:$('a-base').value.trim().replace(/\/+$/,'').replace(/\/chat\/completions$/,''),host='';
+    const key=$('a-key').value.trim(),name=$('a-name').value.trim()||(x?x[0]+(many(id)?' '+(many(id)+1):''):'Eigene API');let base=x?x[1]:$('a-base').value.trim().replace(/\/+$/,'').replace(/\/chat\/completions$/,''),host='';
     try{const u=new URL(base);if(u.protocol==='https:')host=u.host}catch{}
     if(!host)return say('Die Adresse muss mit https:// anfangen.',true);
-    if(host==='openrouter.ai'||apis.some(a=>new URL(a.base).host===host))return say('Diesen Anbieter hast du schon. Pro Anbieter geht ein Key.',true);
     if(!key)return say('Füg noch deinen Key ein.',true);
-    const w=wrong(id,key);if(w)return say(w,true);
+    if(Object.values(keys).includes(key))return say('Diesen Key hast du schon eingetragen.',true);
+    const t=host==='openrouter.ai'?'or':id,w=wrong(t,key);if(w)return say(w,true);
     $('a-ok').disabled=true;say('Prüfe den Key …');
-    try{const a={id:x?id:'c'+Date.now(),name:name.slice(0,30),base,models:await probe(base,key)};apis.push(a);keys[a.id]=key;mount(a);models();keepSet();drawApis(a.id);plus(false);$('apis').lastChild.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});hint(a.id);$('t-'+a.id).textContent=a.models.length+' Modelle bereit'}
+    try{const or=t==='or',i=await probe(or?PRE.or[1]:base,key,or);let nid=PRE[t]?t:'c'+Date.now();for(let n=2;P[nid];n++)nid=t+'~'+n;
+      const a={id:nid,name:name.slice(0,30),base:or?PRE.or[1]:base,models:or?[]:i,...(or?{paid:i.is_free_tier===false}:{})};apis.push(a);keys[a.id]=key;mount(a);models();keepSet();drawApis(a.id);plus(false);$('apis').lastChild.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});hint(a.id);$('t-'+a.id).textContent=P[a.id].models.length+' Modelle bereit'}
     catch(e){if($('a-ok')){$('a-ok').disabled=false;say(e.message,true)}}};
 }
 function plus(on){$('add').hidden=!on;$('plus').setAttribute('aria-expanded',on);if(on)addView()}
@@ -350,8 +373,9 @@ $('mlist').onclick=e=>{const w=e.target.closest('[data-api]');
 document.addEventListener('click',e=>{if(e.target.isConnected&&!e.target.closest('.bar'))$('mlist').hidden=true});
 models();
 fetch('https://openrouter.ai/api/v1/models').then(x=>x.json()).then(j=>{
-  const l=j.data.filter(m=>m.id.endsWith(':free')&&!m.id.startsWith('~')&&m.id!=='scaledown/toolcall:free').map(m=>{INFO[m.id]=(m.description||'').slice(0,200);return[m.id,m.name.replace(/\s*\(free\)/i,'').replace(/^[^:]+:\s*/,'')]});
-  if(l.length){P.or.models=[...P.or.models.slice(0,2),...l];models()}}).catch(()=>{});
+  const price=m=>{const a=+m.pricing?.prompt*1e6,b=+m.pricing?.completion*1e6;return m.id.endsWith(':free')||(a===0&&b===0)?0:[+a.toFixed(3),+b.toFixed(3)]};
+  shop=j.data.filter(m=>!m.id.startsWith('~')&&!/batch/i.test(m.id+m.name)&&!['scaledown/toolcall:free','openrouter/free'].includes(m.id)&&(!m.architecture?.output_modalities||m.architecture.output_modalities.join()==='text')).map(m=>{INFO[m.id]=(m.description||'').slice(0,200);return[m.id,m.name.replace(/\s*\(free\)/i,'').replace(/^[^:]+:\s*/,'').trim(),price(m)]}).sort((a,b)=>!!a[2]-!!b[2]);
+  Object.keys(P).filter(isOr).forEach(stock);models()}).catch(()=>{});
 
 /* Text darstellen */
 const inl=t=>esc(t).split(/(`[^`]+`)/).map(x=>/^`[^`]+`$/.test(x)?'<code>'+x.slice(1,-1)+'</code>':x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('');
@@ -421,13 +445,13 @@ function send(){
   cur.msgs.push({role:'user',content:t});$('ttl').textContent=title(cur);store();
   inp.value='';size();user(t,true);burst();ask();
 }
-const nameOf=id=>(P.or.models.find(m=>m[0]===id)||[0,id.split('/').pop()])[1];
+const nameOf=id=>id==='openrouter/free'?'Automatisch gratis':((shop||FREE).find(m=>m[0]===id)||[0,id.split('/').pop()])[1];
 const card=(w,i)=>'<details style="--i:'+i+'"><summary>'+badge(nameOf(w.id),34,w.id)+'<span><b>'+esc(nameOf(w.id))+'</b><small>'+esc(w.task)+'</small></span><span class="st '+w.st+'">'+(w.st==='ok'?'✓':w.st==='no'?'!':'')+'</span></summary><div>'+esc(w.text||(w.st==='no'?'Hat nicht geantwortet.':'Arbeitet noch …'))+'</div></details>';
 /* Eine ganze Antwort holen, ohne sie live anzuzeigen */
 async function call(id,messages,me,ms){
   const a=new AbortController(),end=()=>a.abort(),t=setTimeout(end,ms);me.signal.addEventListener('abort',end);
   try{
-    const r=await fetch(P.or.url,{method:'POST',signal:a.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+keys.or},body:JSON.stringify({model:id,messages})});
+    const r=await fetch(P.or.url,{method:'POST',signal:a.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+me.key},body:JSON.stringify({model:id,messages})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.error){const e=Error((why[r.status]||'Fehler '+r.status+'.')+(j.error?.message?' ('+j.error.message+')':''));e.code=r.ok?+j.error.code||500:r.status;throw e}
     const x=j.choices?.[0]?.message?.content;if(!x)throw Error('Leere Antwort.');return x;
@@ -436,7 +460,7 @@ async function call(id,messages,me,ms){
 const fatal=e=>e.code===401||e.code===402;
 /* Der Boss plant, das Team arbeitet, danach schreibt der Boss die Antwort */
 async function lead(c,me,sys,say,show){
-  const team=P.or.models.map(m=>m[0]).filter(id=>id!=='boss'&&id!=='openrouter/free'),history=c.msgs.slice(-8).map(m=>({role:m.role,content:m.content}));
+  const team=(shop?shop.filter(m=>!m[2]):FREE).map(m=>m[0]),history=c.msgs.slice(-8).map(m=>({role:m.role,content:m.content}));
   let raw='',boss=BOSS[0],err;
   say('Der Boss plant …');
   const plan='Du leitest ein Team von KI-Modellen. Zerlege die letzte Anfrage in 2 oder 3 Teilaufgaben, die unabhängig voneinander gleichzeitig erledigt werden können, und gib jede dem Modell, das sie am besten kann. Ist die Anfrage einfach (Begrüßung, kurze Frage), lass das Team leer. Jede Aufgabe muss ohne den Chat verständlich sein.\nModelle:\n'+team.map(id=>'- '+id+': '+(SKILL[id]||INFO[id]||'Allrounder')).join('\n')+'\nAntworte nur mit JSON: {"team":[{"model":"id aus der Liste","kurz":"Aufgabe in höchstens 6 Wörtern","aufgabe":"genaue Anweisung"}]}';
@@ -462,8 +486,8 @@ async function lead(c,me,sys,say,show){
   return{boss,crew,messages:[...(system?[{role:'system',content:system}]:[]),...c.msgs.map(m=>({role:m.role,content:m.content}))]};
 }
 async function ask(){
-  const c=cur,p=prov(),me=ctl=new AbortController();button();list();
-  const box=document.createElement('div');const led=mdl==='boss';box.className='a new busy'+(led?' led':'');box.innerHTML=WAVE+'<div class="crew"></div><div class="why"></div><div class="txt"><span class="shine">Moment, ich überlege …</span></div>';msgs.append(box);stick=true;bottom();
+  const c=cur,p=prov(),me=ctl=new AbortController();me.key=keys[p];button();list();
+  const box=document.createElement('div');const led=plain(mdl)==='boss';box.className='a new busy'+(led?' led':'');box.innerHTML=WAVE+'<div class="crew"></div><div class="why"></div><div class="txt"><span class="shine">Moment, ich überlege …</span></div>';msgs.append(box);stick=true;bottom();
   const body=box.querySelector('.txt'),mind=box.querySelector('.why');
   let crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,fail='',rd,last=0,raf=0;
   /* Neue Buchstaben blenden weich ein */
@@ -500,7 +524,7 @@ async function ask(){
       use=x.boss;messages=x.messages;crew=x.crew.length?x.crew:null;
     }
     const r=await Promise.race([stop,fetch(P[p].url,{method:'POST',headers:{'Content-Type':'application/json',...heads(P[p].url,keys[p])},
-      body:JSON.stringify({model:plain(use),stream:true,...(think&&p==='or'?{reasoning:{enabled:true}}:{}),messages})})]);
+      body:JSON.stringify({model:plain(use),stream:true,...(think&&isOr(p)?{reasoning:{enabled:true}}:{}),messages})})]);
     if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw Error((why[r.status]||'Fehler '+r.status+'.')+(m?' ('+m+')':''))}
     rd=r.body.getReader();const dec=new TextDecoder();let buf='';
     for(;;){const{value,done}=await Promise.race([stop,rd.read()]);if(done)break;buf+=dec.decode(value,{stream:true});const q=buf.split('\n');buf=q.pop();q.forEach(line)}
