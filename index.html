@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>KI-Chat</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1013">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;connect-src https://openrouter.ai;manifest-src 'self';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;connect-src https:;manifest-src 'self';base-uri 'none';form-action 'none'">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @property --h{syntax:"<number>";inherits:true;initial-value:200}
@@ -91,11 +91,6 @@ header{display:flex;align-items:center;padding:8px;z-index:1}
 .st{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700}
 .st.go{border:3px solid var(--line);border-top-color:var(--acc);animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(1turn)}}
 .st.ok{background:var(--acc);color:#07131a;animation:turn .4s var(--ease)}.st.no{background:var(--bad);color:#2b0006}
-.sw{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 14px -5px}
-.sw button{width:44px;padding:0;display:grid;place-items:center;border-radius:50%}
-.sw i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,hsl(var(--b) 92% 66%),hsl(calc(var(--b) + 38) 95% 72%))}
-.sw [data-c=auto] i{background:conic-gradient(#ff6b8b,#ffd166,#5fe39a,#5cc8ff,#b38bff,#ff6b8b)}
-.sw [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:3px}
 .bd svg{width:62%;height:62%;fill:#3a2500;stroke:none}
 /* Leuchtrand, solange die KI schreibt */
 .run #f{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--r),var(--acc),var(--card) 25%,var(--acc2) 50%,var(--card) 75%,var(--acc)) border-box;animation:spin 2.2s linear infinite}
@@ -151,16 +146,52 @@ details div{white-space:pre-wrap;padding-left:12px;border-left:2px solid var(--a
 #warn{background:#ffd166;color:#2b1d00;border-radius:16px;padding:12px 16px;font-size:15px;margin:0 12px 6px;z-index:1}
 
 /* Einstellungen */
-dialog{width:min(440px,100vw);max-width:100vw;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));margin:auto auto 0}
-dialog[open]{animation:up .45s var(--ease)}@keyframes up{from{transform:translateY(100%)}}
+dialog{width:min(480px,100vw);max-width:100vw;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:30px 30px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom));margin:auto auto 0}
+dialog[open]{animation:up .5s var(--ease)}@keyframes up{from{transform:translateY(100%)}}
+dialog.bye{animation:down .24s ease-in forwards}@keyframes down{to{transform:translateY(100%)}}
 dialog::backdrop{background:#000b;animation:fade .3s}
-@media(min-width:600px){dialog{margin:auto;border-radius:26px}}
-dialog h2{margin:0 0 14px;font-size:22px}
-dialog label{display:block;font-size:14px;color:var(--dim);margin-bottom:4px}
-dialog input:not([type=checkbox]){display:block;width:100%;margin-top:5px;background:var(--bg);color:var(--ink);font-size:16px;border:1px solid var(--line);border-radius:14px;padding:11px 14px}
-.hint{font-size:14px;margin:0 0 16px;color:var(--dim)}.hint.bad{color:var(--bad)}.hint a{color:var(--soft)}
-.ck{display:flex!important;gap:10px;align-items:center;margin-bottom:16px!important}.ck input{width:20px;height:20px;margin:0;accent-color:var(--acc);flex:none}
-#ok{margin-top:6px!important;width:100%;background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a;font-weight:600;margin-top:18px}
+@media(min-width:600px){dialog{margin:auto;border-radius:30px}}
+.top{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;padding:16px 0 12px;margin:0 -16px;padding-inline:20px 12px;background:linear-gradient(var(--bg) 78%,transparent)}
+.top h2{flex:1;margin:0;font-size:24px;letter-spacing:-.01em}.top .orb{width:38px;height:38px;margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px;animation:word .55s var(--ease) backwards}
+section:nth-of-type(1){animation-delay:.08s}section:nth-of-type(2){animation-delay:.16s}section:nth-of-type(3){animation-delay:.24s}
+section h3{margin:0 0 10px;font-size:15px;font-weight:600}
+dialog input:not([type=checkbox]),dialog textarea{display:block;width:100%;background:var(--bg);color:var(--ink);font-size:16px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;resize:none;transition:border-color .2s,box-shadow .2s}
+dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px var(--tint)}
+#apis{display:grid;gap:8px}
+.api{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:18px;font-size:16px;color:var(--ink);transition:border-color .3s}
+.api[open]{border-color:var(--acc)}.api.neu{animation:drop .7s var(--ease)}@keyframes drop{from{opacity:0;transform:scale(.7)}60%{transform:scale(1.04)}}
+.api summary{display:flex;align-items:center;gap:12px;padding:10px 12px;list-style:none}.api summary::-webkit-details-marker{display:none}
+.api summary>span:nth-child(2){flex:1}.api b,.sel b{display:block;font-weight:600;line-height:1.3}.api small,.sel small{display:block;color:var(--dim);font-size:13px}
+.api .dot{width:12px;height:12px;border-radius:50%;background:var(--line);transition:background .3s}
+.api .dot.ok{background:#4ee39a;box-shadow:0 0 0 0 #4ee39a80;animation:ping 2.4s infinite}.api .dot.no{background:var(--bad)}.api .dot.run{background:var(--acc);animation:ping .7s infinite}
+@keyframes ping{to{box-shadow:0 0 0 9px #4ee39a00}}
+.nm{margin-bottom:8px}
+.api>div{white-space:normal;border:0;padding:0 12px 12px;animation:fade .35s}
+.hint{font-size:14px;margin:8px 0 0;color:var(--dim)}.hint.bad{color:var(--bad)}.hint a{color:var(--soft)}
+.two,.api .two{display:flex;gap:8px;margin-top:10px;border:0;padding:0}.two button{flex:1;border:1px solid var(--line);font-size:15px}.two .red{color:var(--bad)}.two .main{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a;font-weight:600;border:0}
+.two button:disabled{opacity:.55}
+#plus{width:100%;margin-top:8px;display:flex;gap:10px;align-items:center;justify-content:center;border:1.5px dashed var(--line);border-radius:18px;color:var(--soft);min-height:52px;font-weight:600}
+#plus svg{transition:transform .4s var(--ease)}#plus[aria-expanded=true] svg{transform:rotate(135deg)}
+#add{margin-top:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiles button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:16px;min-height:60px;padding:8px 10px;animation:word .45s var(--ease) backwards;animation-delay:calc(var(--i)*45ms)}
+.tiles b{display:block;font-size:15px;line-height:1.25}.tiles small{display:block;font-size:13px;line-height:1.25;color:var(--dim)}
+.form{animation:word .4s var(--ease);display:grid;gap:8px}.form .who{display:flex;gap:10px;align-items:center;font-weight:600}
+.sel{display:flex;align-items:center;gap:12px;padding:14px 4px 2px;cursor:pointer}.sel span{flex:1}
+.sel input{appearance:none;width:52px;height:32px;border-radius:99px;background:var(--line);margin:0;position:relative;flex:none;cursor:pointer;transition:background .3s}
+.sel input::before{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .45s cubic-bezier(.3,1.7,.5,1),width .2s}
+.sel input:active::before{width:30px}.sel input:checked{background:var(--acc)}.sel input:checked::before{transform:translateX(20px)}
+#ok{width:100%;background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a;font-weight:600;min-height:52px;border-radius:18px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:4px;justify-items:center}
+.sw button{width:48px;min-height:48px;padding:0;display:grid;place-items:center;border-radius:50%}
+.sw i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,hsl(var(--b) 92% 66%),hsl(calc(var(--b) + 38) 95% 72%));transition:transform .4s cubic-bezier(.3,1.7,.5,1)}
+.sw [data-c=auto] i{background:conic-gradient(#ff6b8b,#ffd166,#5fe39a,#5cc8ff,#b38bff,#ff6b8b)}
+.sw [aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:3px;transform:scale(.88)}
+.tabs{position:sticky;top:-6px;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-6px -6px 4px;padding:8px;background:var(--card);border-bottom:1px solid var(--line)}
+#mlist .tabs button{display:flex;width:auto;flex:none;min-height:44px;gap:8px;padding:0 14px 0 8px;border-radius:22px;border:1px solid var(--line);font-size:14px;animation:none;max-width:180px}
+#mlist .tabs span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mlist .tabs button[aria-selected=true]{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a;font-weight:600;border-color:transparent}
 
 @media(min-width:900px){aside{position:static;transform:none;visibility:visible;width:280px;flex:none}#menu,#shade{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
@@ -184,14 +215,16 @@ dialog input:not([type=checkbox]){display:block;width:100%;margin-top:5px;backgr
     <div class="bar"><button type="button" id="mbtn" class="pick" aria-haspopup="listbox" aria-expanded="false"></button><div id="mlist" role="listbox" hidden></div><button type="button" id="think" aria-pressed="false">Nachdenken</button><button id="go" class="ic"></button></div></form>
   </div>
 </div>
-<dialog id="dlg"><form method="dialog">
-  <h2>Einstellungen</h2>
-  <label>OpenRouter-Key (kostenlos)<input id="k-or" type="password" placeholder="sk-or-…" autocomplete="off"></label><p class="hint" id="h-or"></p>
-  <label class="ck"><input id="keep" type="checkbox">Keys auf diesem Gerät speichern</label>
-  <label>Anweisung an die KI<input id="sys" placeholder="z. B. Antworte kurz auf Deutsch"></label>
-  <label style="margin-top:14px">Farbe</label><div class="sw" id="sw"></div>
-  <button id="ok">Fertig</button>
-</form></dialog>
+<dialog id="dlg" aria-label="Einstellungen">
+  <div class="top"><span id="mini"></span><h2>Einstellungen</h2><button type="button" id="x" class="ic" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <section><h3>Deine APIs</h3><div id="apis"></div>
+    <button type="button" id="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>API hinzufügen</button>
+    <div id="add" hidden></div>
+    <label class="sel"><span><b>Keys speichern</b><small>Nur auf diesem Gerät</small></span><input id="keep" type="checkbox"></label></section>
+  <section><h3>Farbe</h3><div class="sw" id="sw"></div></section>
+  <section><h3>So soll die KI antworten</h3><textarea id="sys" rows="2" aria-label="Anweisung an die KI" placeholder="z. B. Antworte kurz auf Deutsch"></textarea></section>
+  <button type="button" id="ok">Fertig</button>
+</dialog>
 <script>
 {
 const $=i=>document.getElementById(i),B=document.body,log=$('log'),msgs=$('msgs'),inp=$('in'),go=$('go'),dlg=$('dlg');
@@ -205,20 +238,27 @@ const preview=self!==top||/claude/.test(location.hostname);$('warn').hidden=!pre
 /* Anbieter */
 const P={or:{name:'OpenRouter',url:'https://openrouter.ai/api/v1/chat/completions',site:'https://openrouter.ai/keys',
   models:[['openrouter/free','Automatisch gratis'],['boss','Boss'],['google/gemma-4-31b-it:free','Gemma 4 31B'],['google/gemma-4-26b-a4b-it:free','Gemma 4 26B A4B'],['z-ai/glm-5.3:free','GLM 5.3'],['nvidia/nemotron-3-ultra-550b-a55b:free','Nemotron 3 Ultra'],['nvidia/nemotron-3.5-super-vl:free','Nemotron 3.5 Super VL'],['nvidia/nemotron-3.5-lightning:free','Nemotron 3.5 Lightning'],['prime-intellect/intellect-4:free','INTELLECT-4'],['particle-ai/particle-1:free','Particle-1'],['recursive/flint-v1.1:free','Flint 1.1'],['liquid/lfm-3-1.7b:free','LFM3-1.7B']]}};
-const LOGO=['google','nvidia','openrouter','z-ai','liquid','meta-llama','mistralai','qwen','deepseek','openai','tencent','moonshotai'];
+const LOGO=['google','nvidia','openrouter','z-ai','liquid','meta-llama','mistralai','qwen','deepseek','openai','tencent','moonshotai','groq','gemini','cerebras','claude'];
 const NAME={boss:'Verteilt die Arbeit an die besten Modelle',openrouter:'Sucht selbst ein passendes Modell',nvidia:'NVIDIA',google:'Google','z-ai':'Z.ai',liquid:'Liquid AI','prime-intellect':'Prime Intellect',recursive:'Recursive',scaledown:'ScaleDown','particle-ai':'Particle AI'};
 /* Stärken laut Beschreibung der Anbieter */
 const SKILL={'z-ai/glm-5.3:free':'Schwere Programmierung und lange Aufgaben','nvidia/nemotron-3-ultra-550b-a55b:free':'Tiefes Nachdenken, Planen und Leiten','particle-ai/particle-1:free':'Programmieren, sparsam und zielstrebig','recursive/flint-v1.1:free':'Programmieren mit vielen Schritten','prime-intellect/intellect-4:free':'Lange Aufgaben selbstständig lösen','google/gemma-4-31b-it:free':'Allrounder für Texte, Ideen und Erklärungen','google/gemma-4-26b-a4b-it:free':'Schneller Allrounder','nvidia/nemotron-3.5-lightning:free':'Sehr schnell für kleine Aufgaben','nvidia/nemotron-3.5-super-vl:free':'Bilder und Dokumente, solider Allrounder','nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free':'Bilder, Ton und Zusammenhänge','liquid/lfm-3-1.7b:free':'Winzig, für kurze strukturierte Antworten'};
 const BOSS=['nvidia/nemotron-3-ultra-550b-a55b:free','z-ai/glm-5.3:free','openrouter/free'];
-const HUE={boss:42,openrouter:200,nvidia:88,google:212,'z-ai':262,liquid:178,'prime-intellect':28,recursive:312,scaledown:150,'particle-ai':52};
+const HUE={claude:18,groq:14,gemini:212,mistral:26,deepseek:228,cerebras:18,openai:160,boss:42,openrouter:200,nvidia:88,google:212,'z-ai':262,liquid:178,'prime-intellect':28,recursive:312,scaledown:150,'particle-ai':52};
 const s=load('ds-set',{}),keys=s.keys||{};
 let mdl=(s.model&&!s.model.startsWith('ds|')?s.model.split('|').pop():'')||'openrouter/free';
 let think=!!s.think;
-const prov=()=>'or';
-const wrong=(p,k)=>!k?'':/^sk-mel-/.test(k)?'Das ist ein Melious-Key. Der geht hier nicht.':p==='or'&&!k.startsWith('sk-or-')?'Das ist kein OpenRouter-Key. Der beginnt mit sk-or-.':p==='ds'&&k.startsWith('sk-or-')?'Das ist ein OpenRouter-Key. Er gehört ins andere Feld.':'';
+/* Weitere Anbieter: ein Key pro Anbieter */
+const PRE={claude:['Claude','https://api.anthropic.com/v1','https://platform.claude.com/settings/keys','Braucht Guthaben'],groq:['Groq','https://api.groq.com/openai/v1','https://console.groq.com/keys','Gratis-Limit'],gemini:['Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai','https://aistudio.google.com/apikey','Gratis-Limit, ab 18'],mistral:['Mistral','https://api.mistral.ai/v1','https://console.mistral.ai/api-keys','Kann kosten'],deepseek:['DeepSeek','https://api.deepseek.com','https://platform.deepseek.com/api_keys','Braucht Guthaben'],cerebras:['Cerebras','https://api.cerebras.ai/v1','https://cloud.cerebras.ai','Kann kosten'],openai:['OpenAI','https://api.openai.com/v1','https://platform.openai.com/api-keys','Braucht Guthaben']};
+const last=s.last||{};
+let apis=(s.apis||[]).filter(a=>a?.id&&/^https:/.test(a.base));
+const mount=a=>{P[a.id]={name:a.name,url:a.base+'/chat/completions',base:a.base,site:PRE[a.id]?.[2],firm:PRE[a.id]?.[0],models:(a.models||[]).map(m=>[a.id+'::'+m,m.replace(/^.*\//,'')])}};
+apis.forEach(mount);P.or.firm='OpenRouter';if(s.orName)P.or.name=s.orName;
+const heads=(url,key)=>({Authorization:'Bearer '+key,...(url.startsWith('https://api.anthropic.com/')?{'anthropic-dangerous-direct-browser-access':'true',...(url.endsWith('/models')?{'x-api-key':key,'anthropic-version':'2023-06-01'}:{})}:{})});
+const prov=()=>mdl.includes('::')?mdl.split('::')[0]:'or',plain=id=>id.includes('::')?id.slice(id.indexOf('::')+2):id;
+const wrong=(p,k)=>!k?'':/^sk-mel-/.test(k)?'Das ist ein Melious-Key. Der geht hier nicht.':p==='or'&&!k.startsWith('sk-or-')?'Das ist kein OpenRouter-Key. Der beginnt mit sk-or-.':p!=='or'&&k.startsWith('sk-or-')?'Das ist ein OpenRouter-Key. Er gehört zu OpenRouter.':'';
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hue=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360;
-const maker=id=>id.split('/')[0],tone=id=>HUE[maker(id)]??hue(maker(id));
+const maker=id=>id.split(id.includes('::')?'::':'/')[0].replace(/^mistral$/,'mistralai'),tone=id=>HUE[maker(id)]??hue(maker(id));
 const badge=(t,z,id)=>{const m=maker(id),l=LOGO.includes(m);if(m==='boss')return '<span class="bd" style="background:linear-gradient(135deg,#ffe27a,#ffa51f);width:'+z+'px;height:'+z+'px"><svg viewBox="0 0 24 24"><path d="M3 7l5 5 4-8 4 8 5-5-2 12H5z"/></svg></span>';return '<span class="bd'+(l?' logo':'')+'" style="--b:'+tone(id)+';width:'+z+'px;height:'+z+'px">'+(l?'<img alt="" src="logos/'+m+'.svg">':esc(t.replace(/^\W+/,'')[0]||'?').toUpperCase())+'</span>'};
 const CH='<svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 9l6 6 6-6"/></svg>';
 const INFO={};
@@ -228,19 +268,68 @@ const theme=()=>color==='auto'?tone(mdl):+color;
 const paintHue=()=>{document.documentElement.style.setProperty('--h',theme());$('sw').innerHTML=COL.map(([c,n])=>'<button type="button" data-c="'+c+'" aria-label="'+n+'" title="'+n+'" aria-pressed="'+(c===color)+'"><i style="--b:'+c+'"></i></button>').join('')};
 $('sw').onclick=e=>{const b=e.target.closest('[data-c]');if(b){color=b.dataset.c;paintHue();keepSet()}};
 function models(){
-  const L=P.or.models,cur=L.find(x=>x[0]===mdl)||L[0];mdl=cur[0];paintHue();B.classList.toggle('boss',mdl==='boss');
+  const L=Object.values(P).flatMap(x=>x.models),cur=L.find(x=>x[0]===mdl)||L[0];mdl=cur[0];paintHue();B.classList.toggle('boss',mdl==='boss');
   $('mbtn').innerHTML=badge(cur[1],24,cur[0])+'<span>'+esc(cur[1])+'</span>'+CH;
-  $('mlist').innerHTML=L.map(([v,t],i)=>'<button style="--n:'+Math.min(i,10)+'" type="button" role="option" data-v="'+esc(v)+'" aria-selected="'+(v===mdl)+'">'+badge(t,34,v)+'<span><b>'+esc(t)+'</b><small>'+esc(SKILL[v]||NAME[maker(v)]||maker(v))+'</small></span></button>').join('');
+  const p=prov(),x=P[p];last[p]=mdl;
+  const tabs=Object.keys(P).length>1?'<div class="tabs" role="tablist" aria-label="API wechseln">'+Object.entries(P).map(([q,y])=>'<button type="button" role="tab" data-api="'+esc(q)+'" aria-selected="'+(q===p)+'">'+badge(y.firm||y.name,24,q==='or'?'openrouter':q+'::')+'<span>'+esc(y.name)+'</span></button>').join('')+'</div>':'';
+  $('mlist').innerHTML=tabs+'<div class="opts">'+x.models.map(([v,t],i)=>'<button style="--n:'+Math.min(i,10)+'" type="button" role="option" data-v="'+esc(v)+'" aria-selected="'+(v===mdl)+'">'+badge(t,34,v)+'<span><b>'+esc(t)+'</b><small>'+esc(SKILL[v]||(v.includes('::')?x.name:NAME[maker(v)]||maker(v)))+'</small></span></button>').join('')+'</div>';
 }
-function hint(p){const h=$('h-'+p),w=wrong(p,keys[p]),a=document.createElement('a');h.className='hint'+(w?' bad':'');h.textContent=w?w+' ':keys[p]?'Key eingetragen. ':'Key holen: ';a.href=P[p].site;a.target='_blank';a.rel='noopener';a.textContent=P[p].name+' öffnen';h.append(a)}
-function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},model:mdl,think,color,sys:$('sys').value})}
-for(const p in P){$('k-'+p).value=keys[p]||'';$('k-'+p).oninput=()=>{keys[p]=$('k-'+p).value.trim();hint(p)};hint(p)}
+function hint(p){const h=$('h-'+p);if(!h)return;const w=wrong(p,keys[p]);h.className='hint'+(w?' bad':'');h.textContent=w?w+' ':'';
+  if(P[p].site){const a=document.createElement('a');a.href=P[p].site;a.target='_blank';a.rel='noopener';a.textContent='Key bei '+P[p].firm+' holen';h.append(a)}
+  const d=$('d-'+p),t=$('t-'+p);d.className='dot'+(w?' no':keys[p]?' ok':'');t.textContent=w?'Falscher Key':keys[p]?'Key …'+keys[p].slice(-4)+' eingetragen':'Noch kein Key'}
+function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,last,model:mdl,think,color,sys:$('sys').value})}
+function drawApis(neu,offen){
+  $('apis').innerHTML=Object.entries(P).map(([p,x])=>'<details class="api'+(p===neu?' neu':'')+'" data-p="'+esc(p)+'"'+(p===offen?' open':'')+'><summary>'+badge(x.firm||x.name,38,p==='or'?'openrouter':p+'::')+'<span><b>'+esc(x.name)+'</b><small id="t-'+p+'"></small></span><span class="dot" id="d-'+p+'"></span></summary><div><input class="nm" id="n-'+p+'" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+esc(x.firm||'Meine API')+' 1"><input id="k-'+p+'" type="password" autocomplete="off" aria-label="Key für '+esc(x.name)+'" placeholder="'+(p==='or'?'sk-or-…':'API-Key')+'"><p class="hint" id="h-'+p+'"></p><div class="two"><button type="button" data-do="test">Prüfen</button>'+(p==='or'?'':'<button type="button" class="red" data-do="weg">Entfernen</button>')+'</div></div></details>').join('');
+  for(const p in P){$('n-'+p).value=P[p].name;$('n-'+p).oninput=()=>{const v=$('n-'+p).value.trim()||P[p].firm||'Eigene API',a=apis.find(a=>a.id===p);P[p].name=v;if(a)a.name=v;document.querySelector('.api[data-p="'+p+'"] summary b').textContent=v;models();keepSet()};$('k-'+p).value=keys[p]||'';$('k-'+p).oninput=()=>{keys[p]=$('k-'+p).value.trim();hint(p)};hint(p)}
+}
+/* Key prüfen und Modelle holen */
+const SKIP=/embed|whisper|tts|audio|image|imagen|veo|lyria|guard|moderation|rerank|ocr|transcri|realtime|sora|dall|live|aqa|robotic|computer-use|speech|orpheus/i;
+async function probe(base,key,or){
+  let r;try{r=await fetch(base+(or?'/key':'/models'),{headers:heads(base+(or?'/key':'/models'),key)})}catch{throw Error('Keine Verbindung. Adresse falsch, oder der Anbieter erlaubt keine Webseiten.')}
+  if(!r.ok)throw Error([400,401,403].includes(r.status)?'Der Key wurde abgelehnt.':r.status===404?'Unter dieser Adresse gibt es keine Modell-Liste.':'Der Anbieter meldet Fehler '+r.status+'.');
+  const j=await r.json().catch(()=>({}));if(or)return[];
+  const l=(Array.isArray(j.data)?j.data:Array.isArray(j)?j:[]).map(m=>String(m.id||'')).filter(m=>m&&!SKIP.test(m)).slice(0,60);
+  if(!l.length)throw Error('Keine Chat-Modelle gefunden.');return l}
+$('apis').onclick=async e=>{const b=e.target.closest('[data-do]');if(!b)return;const p=b.closest('.api').dataset.p,h=$('h-'+p),d=$('d-'+p),a=apis.find(a=>a.id===p);
+  if(b.dataset.do==='weg'){if(b.textContent!=='Sicher?'){b.textContent='Sicher?';setTimeout(()=>b.textContent='Entfernen',2500);return}
+    apis=apis.filter(x=>x!==a);delete P[p];delete keys[p];drawApis();models();keepSet();return}
+  hint(p);if(!keys[p]||wrong(p,keys[p])){if(!keys[p]){h.className='hint bad';h.textContent='Trag zuerst einen Key ein.'}return}
+  b.disabled=true;d.className='dot run';
+  try{const l=await probe(p==='or'?'https://openrouter.ai/api/v1':a.base,keys[p],p==='or');if(a){a.models=l;mount(a);models();keepSet()}d.className='dot ok';h.className='hint';h.textContent='Key funktioniert.'+(a?' '+l.length+' Modelle geladen.':'')}
+  catch(x){d.className='dot no';h.className='hint bad';h.textContent=x.message}
+  b.disabled=false};
+function addView(id){
+  const box=$('add');
+  if(!id){box.innerHTML='<div class="tiles">'+Object.entries(PRE).filter(([p])=>!P[p]).map(([p,x],i)=>'<button type="button" data-add="'+p+'" style="--i:'+i+'">'+badge(x[0],34,p+'::')+'<span><b>'+x[0]+'</b><small>'+x[3]+'</small></span></button>').join('')+'<button type="button" data-add="own" style="--i:6"><span class="bd" style="width:34px;height:34px;--b:200">+</span><span><b>Eigene</b><small>Andere Adresse</small></span></button></div>';return}
+  const x=PRE[id];
+  box.innerHTML='<div class="form"><div class="who">'+(x?badge(x[0],34,id+'::')+x[0]:'Eigene API')+'</div>'+'<input id="a-name" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+(x?x[0]:'Meine API')+' 1">'+(x?'':'<input id="a-base" type="url" inputmode="url" aria-label="Adresse" placeholder="https://…/v1">')+'<input id="a-key" type="password" autocomplete="off" aria-label="API-Key" placeholder="API-Key einfügen"><p class="hint" id="a-hint"></p><div class="two"><button type="button" id="a-back">Zurück</button><button type="button" class="main" id="a-ok">Hinzufügen</button></div></div>';
+  const say=(t,bad)=>{$('a-hint').className='hint'+(bad?' bad':'');$('a-hint').textContent=t};
+  if(x)$('a-hint').innerHTML='<a target="_blank" rel="noopener" href="'+x[2]+'">Key bei '+x[0]+' holen</a>';else say('Klappt mit Anbietern im OpenAI-Format. Gib deinen Key nur Seiten, denen du vertraust.');
+  $('a-back').onclick=()=>addView();
+  $('a-ok').onclick=async()=>{
+    const key=$('a-key').value.trim(),name=$('a-name').value.trim()||(x?x[0]:'Eigene API');let base=x?x[1]:$('a-base').value.trim().replace(/\/+$/,'').replace(/\/chat\/completions$/,''),host='';
+    try{const u=new URL(base);if(u.protocol==='https:')host=u.host}catch{}
+    if(!host)return say('Die Adresse muss mit https:// anfangen.',true);
+    if(host==='openrouter.ai'||apis.some(a=>new URL(a.base).host===host))return say('Diesen Anbieter hast du schon. Pro Anbieter geht ein Key.',true);
+    if(!key)return say('Füg noch deinen Key ein.',true);
+    const w=wrong(id,key);if(w)return say(w,true);
+    $('a-ok').disabled=true;say('Prüfe den Key …');
+    try{const a={id:x?id:'c'+Date.now(),name:name.slice(0,30),base,models:await probe(base,key)};apis.push(a);keys[a.id]=key;mount(a);models();keepSet();drawApis(a.id);plus(false);$('apis').lastChild.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});hint(a.id);$('t-'+a.id).textContent=a.models.length+' Modelle bereit'}
+    catch(e){if($('a-ok')){$('a-ok').disabled=false;say(e.message,true)}}};
+}
+function plus(on){$('add').hidden=!on;$('plus').setAttribute('aria-expanded',on);if(on)addView()}
+$('plus').onclick=()=>plus($('add').hidden);
+$('add').onclick=e=>{const b=e.target.closest('[data-add]');if(b){addView(b.dataset.add);$('add').querySelector('input').focus()}};
+$('mini').innerHTML=WAVE;
+drawApis();
 $('keep').checked=Object.values(keys).some(Boolean);$('sys').value=s.sys||'';
 $('think').ariaPressed=String(think);
 $('think').onclick=()=>{think=!think;$('think').setAttribute('aria-pressed',think);keepSet()};
 $('mbtn').onclick=()=>{const open=$('mlist').hidden;$('mlist').hidden=!open;$('mbtn').setAttribute('aria-expanded',open)};
-$('mlist').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;mdl=b.dataset.v;$('mlist').hidden=true;$('mbtn').setAttribute('aria-expanded','false');models();keepSet()};
-document.addEventListener('click',e=>{if(!e.target.closest('.bar'))$('mlist').hidden=true});
+$('mlist').onclick=e=>{const w=e.target.closest('[data-api]');
+  if(w){const q=w.dataset.api,l=P[q].models;mdl=l.some(m=>m[0]===last[q])?last[q]:l[0]?.[0]||mdl;const t=$('mlist').querySelector('.tabs').scrollLeft;models();keepSet();const n=$('mlist').querySelector('.tabs');n.scrollLeft=t;n.querySelector('[aria-selected=true]').scrollIntoView({block:'nearest',inline:'nearest'});return}
+  const b=e.target.closest('[data-v]');if(!b)return;mdl=b.dataset.v;$('mlist').hidden=true;$('mbtn').setAttribute('aria-expanded','false');models();keepSet()};
+document.addEventListener('click',e=>{if(e.target.isConnected&&!e.target.closest('.bar'))$('mlist').hidden=true});
 models();
 fetch('https://openrouter.ai/api/v1/models').then(x=>x.json()).then(j=>{
   const l=j.data.filter(m=>m.id.endsWith(':free')&&!m.id.startsWith('~')&&m.id!=='scaledown/toolcall:free').map(m=>{INFO[m.id]=(m.description||'').slice(0,200);return[m.id,m.name.replace(/\s*\(free\)/i,'').replace(/^[^:]+:\s*/,'')]});
@@ -305,7 +394,7 @@ $('down').onclick=()=>{log.scrollTo({top:log.scrollHeight,behavior:calm?'auto':'
 /* Senden */
 const why={400:'Die Anfrage wurde abgelehnt.',401:'Der API-Key ist falsch oder abgelaufen.',402:'Kein Guthaben auf deinem Konto.',429:'Limit erreicht. Warte kurz oder nimm ein anderes Modell.',500:'Der Anbieter hat gerade eine Störung.',503:'Das Modell ist überlastet.'};
 function button(){const on=!!ctl;B.classList.toggle('run',on);go.ariaLabel=on?'Stopp':'Senden';const k=on?'1':'0';if(go.dataset.k!==k){go.dataset.k=k;go.innerHTML=on?svg('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>'):svg('<path d="M12 19V5M6 11l6-6 6 6"/>')}go.classList.toggle('off',!on&&!inp.value.trim())}
-function ready(){const p=prov();if(keys[p]&&!wrong(p,keys[p]))return true;hint(p);dlg.showModal();$('k-'+p).focus();return false}
+function ready(){const p=prov();if(keys[p]&&!wrong(p,keys[p]))return true;sheet(p);$('k-'+p).focus();return false}
 function send(){
   if(ctl)return ctl.abort();
   const t=inp.value.trim();if(!t||!ready())return;
@@ -392,8 +481,8 @@ async function ask(){
       const x=await Promise.race([stop,lead(c,me,sys,t=>{body.querySelector('.shine').textContent=t},show)]);
       use=x.boss;messages=x.messages;crew=x.crew.length?x.crew:null;
     }
-    const r=await Promise.race([stop,fetch(P[p].url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+keys[p]},
-      body:JSON.stringify({model:use,stream:true,...(think?{reasoning:{enabled:true}}:{}),messages})})]);
+    const r=await Promise.race([stop,fetch(P[p].url,{method:'POST',headers:{'Content-Type':'application/json',...heads(P[p].url,keys[p])},
+      body:JSON.stringify({model:plain(use),stream:true,...(think&&p==='or'?{reasoning:{enabled:true}}:{}),messages})})]);
     if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw Error((why[r.status]||'Fehler '+r.status+'.')+(m?' ('+m+')':''))}
     rd=r.body.getReader();const dec=new TextDecoder();let buf='';
     for(;;){const{value,done}=await Promise.race([stop,rd.read()]);if(done)break;buf+=dec.decode(value,{stream:true});const q=buf.split('\n');buf=q.pop();q.forEach(line)}
@@ -426,7 +515,9 @@ inp.oninput=size;
 inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!ctl)send()}};
 $('menu').onclick=()=>side(true);$('shade').onclick=()=>side(false);
 $('new').onclick=$('new2').onclick=()=>{open(null);side(false)};
-$('set').onclick=()=>{side(false);dlg.showModal()};dlg.onclose=keepSet;
+function sheet(p){plus(false);drawApis(null,p);dlg.classList.remove('bye');dlg.showModal();dlg.scrollTop=0}
+const shut=()=>{if(calm)return dlg.close();dlg.classList.add('bye');setTimeout(()=>{dlg.close();dlg.classList.remove('bye')},230)};
+$('set').onclick=()=>{side(false);sheet()};$('ok').onclick=$('x').onclick=shut;dlg.onclick=e=>{if(e.target===dlg&&e.clientY<dlg.getBoundingClientRect().top)shut()};dlg.onclose=keepSet;$('keep').onchange=keepSet;
 addEventListener('keydown',e=>{if(e.key==='Escape')side(false)});
 let x0=null,y0=0;
 addEventListener('touchstart',e=>{const t=e.touches[0];x0=e.target.closest('pre,dialog,.jel,#mlist')?null:t.clientX;y0=t.clientY},{passive:true});
