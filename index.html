@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>KI-Chat</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1013"><meta name="color-scheme" content="only light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;connect-src https:;manifest-src 'self';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;connect-src https:;manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @property --h{syntax:"<number>";inherits:true;initial-value:200}
@@ -229,7 +229,7 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
 .dep summary{display:flex;gap:12px;align-items:center;padding:12px;list-style:none}.dep summary::-webkit-details-marker{display:none}.dep summary>span:nth-child(2){flex:1}
 .dep summary svg{width:18px;height:18px;stroke:var(--dim);transition:transform .35s var(--ease)}.dep[open] summary svg{transform:rotate(180deg)}
 .dep>div{border:0;padding:0 6px 6px;white-space:normal;animation:fade .3s}
-.free{color:#0b8f56}:root:not(.hell) .free{color:#5fe3a5}
+.leer{color:var(--bad)}.free{color:#0b8f56}:root:not(.hell) .free{color:#5fe3a5}
 .via{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 5px;margin-bottom:10px;animation:word .5s var(--ease)}.via b{color:var(--ink);font-weight:600}
 #find{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:4px;font-size:16px;outline:0}#find:focus{border-color:var(--acc)}
 .api .sel{padding:12px 0 2px}
@@ -271,6 +271,7 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
     <button type="button" id="plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>API hinzufügen</button>
     <div id="add" hidden></div>
     <label class="sel"><span><b>Keys speichern</b><small>Nur auf diesem Gerät</small></span><input id="keep" type="checkbox"></label></section>
+  <section><h3>Im Hintergrund</h3><label class="sel" style="padding-top:0"><span><b>Bescheid sagen</b><small id="nt">Benachrichtigung, wenn eine Antwort fertig ist</small></span><input id="note" type="checkbox"></label></section>
   <section><h3>Aussehen</h3><div class="modes" id="modes"><button type="button" data-m="hell"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.600 5.600l.7.7M17.700 17.700l.7.7M18.400 5.600l-.7.7M6.300 17.700l-.7.7"/></svg>Hell</button><button type="button" data-m="dunkel"><svg viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 019.500 4 8 8 0 1020 14.500z"/></svg>Dunkel</button></div><div class="sw" id="sw"></div><label class="sel sam"><span><b>Samsung-Aufhellung</b><small>Nur anmachen, wenn „Hell“ trotzdem dunkel aussieht</small></span><input id="flip" type="checkbox"></label></section>
   <section><h3>So soll die KI antworten</h3><textarea id="sys" rows="2" aria-label="Anweisung an die KI" placeholder="z. B. Antworte kurz auf Deutsch"></textarea></section>
   <button type="button" id="ok">Fertig</button>
@@ -354,7 +355,7 @@ const euro=n=>n.toLocaleString('de-DE',{maximumFractionDigits:n<1?3:2});
 const rank=(a,b)=>(meta(b[0]).iq??-1)-(meta(a[0]).iq??-1)||(meta(b[0]).at||0)-(meta(a[0]).at||0);
 function row([v,t,c],n){const m=meta(v),id=plain(v),d=dept(v),or=isOr(prov());
   const info=c?(c[0]<0?'Preis je nach Modell':euro(c[0])+' $ rein, '+euro(c[1])+' $ raus je 1 Mio.'):SKILL[id]||(NAME[d]||d);
-  return'<button type="button" class="mo" data-v="'+esc(v)+'" aria-pressed="'+(v===mdl)+'">'+(n?'<span class="rk m'+n+'">'+n+'</span>':badge(t,34,LOGO.includes(d)?d+'/':v))+'<span><b>'+esc(t)+'</b><small>'+(or&&!c?'<span class="free">Gratis</span> · ':'')+esc(info)+'</small></span>'+(m.iq!=null?'<span class="pt" title="Punkte im Intelligenz-Test">'+(m.est?'~':'')+Math.round(m.iq)+'<i style="--w:'+Math.min(100,m.iq/70*100)+'"></i></span>':'')+'</button>'}
+  return'<button type="button" class="mo" data-v="'+esc(v)+'" aria-pressed="'+(v===mdl)+'">'+(n?'<span class="rk m'+n+'">'+n+'</span>':badge(t,34,LOGO.includes(d)?d+'/':v))+'<span><b>'+esc(t)+'</b><small>'+(or&&!c?'<span class="free">Gratis</span> · ':'')+(empty(v)?'<span class="leer">Limit leer bis '+new Date(cool[v]).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'</span>':esc(info))+'</small></span>'+(m.iq!=null?'<span class="pt" title="Punkte im Intelligenz-Test">'+(m.est?'~':'')+Math.round(m.iq)+'<i style="--w:'+Math.min(100,m.iq/70*100)+'"></i></span>':'')+'</button>'}
 function opts(){
   const q=$('find').value.toLowerCase().split(/\s+/).filter(Boolean),all=P[prov()].models.filter(m=>!['auto','boss'].includes(plain(m[0]))),hit=all.filter(m=>q.every(t=>(m[0]+' '+m[1]+' '+(NAME[dept(m[0])]||'')).toLowerCase().includes(t))).sort(rank),box=$('mlist').querySelector('.opts');
   $('mlist').querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
@@ -382,7 +383,7 @@ const viaBox=v=>'<div class="via">'+badge(v.name,24,v.id.includes('::')&&!LOGO.i
 function hint(p){const h=$('h-'+p);if(!h)return;const w=wrong(p,keys[p]);h.className='hint'+(w?' bad':'');h.textContent=w?w+' ':'';
   if(P[p].site){const a=document.createElement('a');a.href=P[p].site;a.target='_blank';a.rel='noopener';a.textContent='Key bei '+P[p].firm+' holen';h.append(a)}
   const d=$('d-'+p),t=$('t-'+p);d.className='dot'+(w?' no':keys[p]?' ok':'');t.textContent=w?'Falscher Key':keys[p]?'Key …'+keys[p].slice(-4)+' eingetragen':'Noch kein Key'}
-function keepSet(){save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,paidOr,mname:s.mname,last,model:mdl,v:2,think,color,mode,flip,asked,sys:$('sys').value})}
+function keepSet(){if(!booted)return;save('ds-set',{keys:$('keep').checked?keys:{},apis,orName:P.or.name,paidOr,mname:s.mname,last,model:mdl,v:2,think,color,mode,flip,asked,note,noteAsked,sys:$('sys').value})}
 function drawApis(neu,offen){
   $('apis').innerHTML=Object.entries(P).map(([p,x])=>'<details class="api'+(p===neu?' neu':'')+'" data-p="'+esc(p)+'"'+(p===offen?' open':'')+'><summary>'+badge(x.firm||x.name,38,p+'::')+'<span><b>'+esc(x.name)+'</b><small id="t-'+p+'"></small></span><span class="dot" id="d-'+p+'"></span></summary><div><input class="nm" id="n-'+p+'" maxlength="30" aria-label="Name" placeholder="Name, z. B. '+esc(x.firm||'Meine API')+' 1"><input id="k-'+p+'" type="password" autocomplete="off" aria-label="Key für '+esc(x.name)+'" placeholder="'+(isOr(p)?'sk-or-…':'API-Key')+'"><p class="hint" id="h-'+p+'"></p>'+(isOr(p)?'<label class="sel"><span><b>Bezahl-Modelle zeigen</b><small>Braucht Guthaben auf diesem Konto</small></span><input type="checkbox" data-paid="'+p+'"'+((p==='or'?paidOr:apis.find(a=>a.id===p)?.paid)?' checked':'')+'></label>':'')+'<div class="two"><button type="button" data-do="test">Prüfen</button>'+(p==='or'?'':'<button type="button" class="red" data-do="weg">Entfernen</button>')+'</div></div></details>').join('');
   for(const p in P){$('n-'+p).value=P[p].name;$('n-'+p).oninput=()=>{const v=$('n-'+p).value.trim()||P[p].firm||'Eigene API',a=apis.find(a=>a.id===p);P[p].name=v;if(a)a.name=v;document.querySelector('.api[data-p="'+p+'"] summary b').textContent=v;models();keepSet()};$('k-'+p).value=keys[p]||'';$('k-'+p).oninput=()=>{keys[p]=$('k-'+p).value.trim();hint(p)};hint(p)}
@@ -475,6 +476,28 @@ let cur=null,stick=true;
 /* Beim letzten Mal unterbrochene Antworten retten */
 for(const c of chats)if(c.draft){if(c.draft.t)c.msgs.push({role:'assistant',content:c.draft.t,cut:true,...(c.draft.via?{via:c.draft.via}:{})});delete c.draft}
 const typedIn=load('ds-typed',{});
+/* Hintergrund-Helfer (sw.js) */
+let note=!!s.note&&self.Notification?.permission==='granted',noteAsked=!!s.noteAsked;
+$('note').checked=note;
+async function setNote(on){noteAsked=true;
+  if(on&&self.Notification&&Notification.permission!=='granted')await Notification.requestPermission();
+  note=on&&self.Notification?.permission==='granted';$('note').checked=note;
+  $('nt').textContent=on&&!note?'Dein Browser blockiert Benachrichtigungen. Erlaube sie in den Website-Einstellungen.':'Benachrichtigung, wenn eine Antwort fertig ist';keepSet()}
+$('note').onchange=()=>setNote($('note').checked);
+if(!preview)navigator.serviceWorker?.register('sw.js').catch(()=>{});
+const tell=m=>navigator.serviceWorker?.controller?.postMessage(m);
+const jobs=()=>new Promise(ok=>{let r;try{r=indexedDB.open('ki-chat',1)}catch{return ok([])}
+  r.onupgradeneeded=()=>r.result.createObjectStore('jobs',{keyPath:'chat'});r.onerror=()=>ok([]);
+  r.onsuccess=()=>{const q=r.result.transaction('jobs').objectStore('jobs').getAll();q.onsuccess=()=>{ok(q.result);r.result.close()};q.onerror=()=>ok([])}});
+const jobOf=async id=>(await jobs()).find(j=>j.chat===id);
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+/* Wartet, bis der Helfer fertig ist oder sich 25 s nicht mehr gemeldet hat */
+async function follow(id,step,me){for(;;){const j=await jobOf(id);if(!j||me?.signal.aborted)return j;step?.(j);if(j.done||Date.now()-j.at>25000)return j;await nap(500)}}
+/* Leere Modelle merken und eine Weile überspringen */
+let cool=load('ds-cool',{});for(const k in cool)if(cool[k]<Date.now())delete cool[k];
+const empty=id=>cool[id]>Date.now();
+const drain=(id,sec)=>{cool[id]=Date.now()+clamp0(sec||600,30,6*3600)*1000;save('ds-cool',cool)};
+const clamp0=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Laufende Antworten, eine pro Chat */
 const runs=new Map();let seq=0;
 const live=()=>cur&&runs.get(cur.id);
@@ -598,7 +621,7 @@ async function ask(c){
   if(c===cur){msgs.append(box);stick=true;bottom()}
   button();list();place();awake();
   const body=box.querySelector('.txt'),mind=box.querySelector('.why');
-  let via=null,crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,fail='',rd=null,last=0,raf=0,phase='Moment, ich überlege',t0=Date.now();
+  let via=null,crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,dayOut=false,fail='',rd=null,last=0,raf=0,phase='Moment, ich überlege',t0=Date.now();
   /* Neue Buchstaben blenden weich ein */
   const paint=full=>{
     if(thought){if(!mind.firstChild)mind.innerHTML='<details><summary></summary><div></div></details>';const q=mind.querySelector('summary');q.textContent=out||full?'Gedankengang':'Denkt nach …';q.className=out||full?'':'shine';mind.querySelector('div').textContent=thought;if(!out&&!full)body.textContent=''}
@@ -627,22 +650,28 @@ async function ask(c){
   const stop=new Promise((_,no)=>me.signal.addEventListener('abort',()=>no(new DOMException('','AbortError'))));stop.catch(()=>{});
   /* Ein Versuch mit einem Modell. Bricht ab, wenn zu lange nichts kommt. */
   async function attempt(id,messages,first){
-    const a=new AbortController(),end=()=>a.abort();me.signal.addEventListener('abort',end);
+    const a=new AbortController(),tag=c.id+'-'+Date.now(),end=()=>{a.abort();tell({stop:tag})};me.signal.addEventListener('abort',end);
+    const url=P[p].url+(navigator.serviceWorker?.controller?'#ki='+encodeURIComponent(JSON.stringify({chat:c.id,try:tag,p,note,via})):'');
     let timer,late,slow=new Promise((_,no)=>late=no);slow.catch(()=>{});
-    const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>late(Object.assign(Error('Das Modell hat zu lange nicht geantwortet.'),{slow:true})),ms)};arm(first);
+    const arm=ms=>{clearTimeout(timer);const due=Date.now()+ms;
+      /* War das Handy im Standby, erst nachsehen, was angekommen ist */
+      timer=setTimeout(()=>{if(Date.now()-due>4000||document.hidden)return arm(8000);late(Object.assign(Error('Das Modell hat zu lange nicht geantwortet.'),{slow:true}))},ms)};arm(first);
     let mull=0;const reader=[];
     const line=l=>{l=l.trim();if(!l.startsWith('data:'))return;l=l.slice(5).trim();if(l==='[DONE]')return;
       const j=JSON.parse(l);if(j.error)throw Object.assign(Error(j.error.message||'Fehler beim Anbieter.'),{code:+j.error.code||500});const d=j.choices?.[0]?.delta||{},x=d.content||'',y=d.reasoning_content||d.reasoning||'';
       if(x||y){arm(LIMIT.gap);if(!x&&!out){mull||=Date.now();if(Date.now()-mull>(deep?LIMIT.mullThink:LIMIT.mull))throw Object.assign(Error('Das Modell grübelt zu lange.'),{slow:true})}}
       out+=x;thought+=y};
     try{
-      const r=await Promise.race([stop,slow,fetch(P[p].url,{method:'POST',...(preview?{}:{signal:a.signal}),headers:{'Content-Type':'application/json',...heads(P[p].url,key)},body:JSON.stringify({model:plain(id),stream:true,...(isOr(p)?brain(id,deep):{}),messages})})]);
-      if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw Object.assign(Error((why[r.status]||'Fehler '+r.status+'.')+(m?' ('+m+')':'')),{code:r.status,day:/per-day/i.test(m)})}
+      const r=await Promise.race([stop,slow,fetch(url,{method:'POST',...(preview?{}:{signal:a.signal}),headers:{'Content-Type':'application/json',...heads(P[p].url,key)},body:JSON.stringify({model:plain(id),stream:true,...(isOr(p)?brain(id,deep):{}),messages})})]);
+      if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw Object.assign(Error((why[r.status]||'Fehler '+r.status+'.')+(m?' ('+m+')':'')),{code:r.status,day:/per-day|free-models-per/i.test(m),wait:+r.headers.get('Retry-After')||0})}
       rd=r.body.getReader();const dec=new TextDecoder();let buf='';
       for(;;){const{value,done}=await Promise.race([stop,slow,rd.read()]);if(done)break;buf+=dec.decode(value,{stream:true});const q=buf.split('\n');buf=q.pop();q.forEach(line)}
       if(buf)line(buf);
       if(!out)throw Object.assign(Error('Es kam keine Antwort zurück.'),{slow:true});
-    }catch(e){end();throw e}
+    }catch(e){
+      /* Verbindung der Seite weg, aber der Helfer liest noch? Dann von ihm übernehmen. */
+      if(e instanceof TypeError&&!me.signal.aborted){const j=await jobOf(c.id);if(j?.try===tag){clearTimeout(timer);const k=await follow(c.id,x=>{if(x.text.length>out.length)out=x.text},me);if(k?.done&&!k.err&&k.text){out=k.text;return}}}
+      end();throw e}
     finally{clearTimeout(timer);me.signal.removeEventListener('abort',end)}
   }
   try{
@@ -658,32 +687,59 @@ async function ask(c){
       const x=await Promise.race([stop,lead(c,me,sys,say,show)]);
       messages=x.messages;crew=x.crew.length?x.crew:null;l=[x.boss,...BOSS.filter(b=>b!==x.boss)].map(b=>pre+b);
     }else if(auto){
-      const kind=sense(c);l=choose(p,kind);why1=KIND[kind]?.[0]||'Schnelle Frage';if(!l.length)throw Error('Für diese API sind keine Modelle geladen. Tipp in den Einstellungen auf „Prüfen“.');
-    }else if(isOr(p)&&!P[p].models.find(m=>m[0]===pick)?.[2])l=[pick,...choose(p,sense(c)).filter(v=>v!==pick)].slice(0,3);
+      const topic=sense(c);l=choose(p,topic);why1=KIND[topic]?.[0]||'Schnelle Frage';if(!l.length)throw Error('Für diese API sind keine Modelle geladen. Tipp in den Einstellungen auf „Prüfen“.');
+    }else{
+      /* Ersatz, falls das Limit leer ist. Bei Bezahl-Anbietern nie auf ein teureres Modell wechseln. */
+      const freeish=['or','groq','gemini','cerebras'].includes(kind(p)),mine=meta(pick).iq??99;
+      l=[pick,...choose(p,sense(c)).filter(v=>v!==pick&&(freeish||(meta(v).iq??0)<mine))].slice(0,4)}
+    {const full=l.filter(empty);if(full.length<l.length)l=[...l.filter(v=>!empty(v)),...full]}
+    let why2='';
     for(let i=0;i<l.length;i++){
       const id=l[i],name=(P[p].models.find(m=>m[0]===id)||[0,plain(id)])[1];
-      if(auto||(i&&!led)){via={id,name,why:auto?why1+(i?', Ersatz':''):'Ersatz, weil dein Modell nicht antwortet'};box.querySelector('.via')?.remove();box.querySelector('.crew').insertAdjacentHTML('beforebegin',viaBox(via))}
-      if(!led||i)say(i?'Zu langsam, ich nehme '+name:name+' denkt nach');
+      if(auto||(!led&&id!==pick)){via={id,name,why:auto?why1+(i?', Ersatz':''):why2||'Ersatz, das Limit deines Modells ist leer'};box.querySelector('.via')?.remove();box.querySelector('.crew').insertAdjacentHTML('beforebegin',viaBox(via))}
+      if(!led||i)say(i?why2.replace('Ersatz, ','')+', jetzt '+name:name+' denkt nach');
       try{await attempt(id,messages,i===l.length-1?LIMIT.firstLast:auto||led?LIMIT.first:LIMIT.own);break}
       catch(e){
-        if(e.name==='AbortError'||out||i===l.length-1||e.day||!(e.slow||[404,408,429,500,502,503,504,524,529].includes(e.code)))throw e;
+        if(e.code===429&&!e.day)drain(id,e.wait);
+        if(e.name==='AbortError'||out||i===l.length-1||e.day||!(e.slow||[402,404,408,429,500,502,503,504,524,529].includes(e.code)))throw e;
+        why2='Ersatz, '+(e.code===429?'Limit leer':e.code===402?'kein Guthaben':e.slow?'zu langsam':'Modell gestört');
         thought='';mind.innerHTML='';body.innerHTML='<span class="shine"></span>';shown=seen=0;births=[]}
     }
-  }catch(e){fail=e.name==='AbortError'?(out?'':'Abgebrochen.'):preview?'In der Vorschau geht das nicht. Öffne die Seite direkt in Chrome.':e instanceof TypeError?'Keine Verbindung zu '+P[p].name+'. Prüfe dein Internet.':e.message}
+  }catch(e){if(e.day)dayOut=true;fail=e.name==='AbortError'?(out?'':'Abgebrochen.'):e.day?'Das Gratis-Limit von „'+P[p].name+'“ ist für heute leer.':preview?'In der Vorschau geht das nicht. Öffne die Seite direkt in Chrome.':e instanceof TypeError?'Keine Verbindung zu '+P[p].name+'. Prüfe dein Internet.':e.message}
   over=true;
   if(me.signal.aborted)rd?.cancel().catch(()=>{});
   else if(out&&!document.hidden&&c===cur)await Promise.race([typed,stop.catch(()=>{})]);
   cancelAnimationFrame(raf);clearInterval(clock);document.removeEventListener('visibilitychange',hide);
   delete c.draft;
   if(out)c.msgs.push({role:'assistant',content:out,...(fail||me.signal.aborted?{cut:true}:{}),...(via?{via}:{}),...(crew?{crew:crew.map(w=>({...w,text:w.text.slice(0,4000)}))}:{})});
-  runs.delete(c.id);runs.forEach(r=>r.wake?.());
+  runs.delete(c.id);runs.forEach(r=>r.wake?.());tell({clear:c.id});
   if(c!==cur&&chats.includes(c)){c.neu=true;toast((out?'Fertig: ':'Fehler: ')+title(c).slice(0,40),()=>open(c))}
   store();button();list();place();awake();
   if(c!==cur)return;
   if(out){paint(true);box.classList.replace('busy','still');acts(box,out)}else box.remove();
-  if(fail)again(fail);
+  if(fail){again(fail);
+    /* Tageslimit leer: anderen Anbieter anbieten, nicht heimlich wechseln */
+    const q=dayOut&&Object.keys(P).find(q=>kind(q)!==kind(p)&&keys[q]&&!wrong(q,keys[q]));
+    if(q){const b=document.createElement('button');b.type='button';b.dataset.act='other';b.dataset.p=q;b.textContent='Mit „'+P[q].name+'“ weiter';msgs.querySelector('.err:last-child .acts')?.append(b)}}
+  else if(!noteAsked&&!preview&&self.Notification?.permission==='default')toast('Bescheid sagen, wenn Antworten fertig sind?',()=>setNote(true)),noteAsked=true,keepSet();
   bottom();
 }
+/* Nach dem Öffnen: Antworten übernehmen, die der Helfer weitergelesen hat */
+async function recover(){
+  for(const j of await jobs()){
+    const c=chats.find(c=>c.id===j.chat);if(!c||runs.has(c.id)){if(!c)tell({clear:j.chat});continue}
+    const m=c.msgs.at(-1),open1=m?.role==='user'||m?.cut;if(!open1){tell({clear:j.chat});continue}
+    const take=k=>{if(!k?.text)return;const n={role:'assistant',content:k.text,...(k.done&&!k.err?{}:{cut:true}),...(k.via?{via:k.via}:{})};if(c.msgs.at(-1).role==='assistant'){if(c.msgs.at(-1).content.length>k.text.length)return;c.msgs.pop()}c.msgs.push(n);store()};
+    if(j.done||Date.now()-j.at>25000){take(j);tell({clear:j.chat});if(c===cur)open(c);else{c.neu=true;list()}continue}
+    /* Er arbeitet noch: live mitlesen */
+    if(m.cut)c.msgs.pop();
+    const me=new AbortController(),box=document.createElement('div');box.className='a new busy';box.innerHTML=WAVE+(j.via?viaBox(j.via):'')+'<div class="txt"><span class="shine">Arbeitet im Hintergrund weiter …</span></div>';
+    runs.set(c.id,{me,box,c,key:keys[j.p],wait:false,seq:++seq});me.signal.addEventListener('abort',()=>tell({stop:j.try}));
+    if(c===cur)open(c);
+    follow(c.id,k=>{if(k.text){box.querySelector('.txt').innerHTML=md(k.text);if(c===cur)bottom()}},me).then(k=>{runs.delete(c.id);runs.forEach(r=>r.wake?.());take(k&&me.signal.aborted?{...k,done:false}:k);tell({clear:c.id});if(c===cur)open(c);else{c.neu=true;toast('Fertig: '+title(c).slice(0,40),()=>open(c))}button();list();place()});
+  }
+}
+navigator.serviceWorker?.addEventListener('message',e=>{const c=chats.find(c=>c.id===e.data?.open);if(c&&c!==cur)open(c)});
 function size(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,170)+'px';button()}
 function copy(t,b){const ok=()=>{b.textContent='Kopiert';setTimeout(()=>b.textContent='Kopieren',1200)};
   const old=()=>{const a=document.createElement('textarea');a.value=t;B.append(a);a.select();document.execCommand('copy');a.remove();ok()};
@@ -692,6 +748,7 @@ msgs.onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.d
   if(a==='say'){inp.value=b.textContent;size();inp.focus()}
   if(a==='code')copy(b.closest('.code').querySelector('code').textContent,b);
   if(a==='copy')copy(b.parentNode.raw,b);
+  if(a==='other'){const q=b.dataset.p,l=P[q].models;mdl=l.some(m=>m[0]===last[q])?last[q]:l[0][0];models();keepSet();b.previousSibling.click();return}
   if(a==='retry'&&!live()&&ready())guard(()=>{b.closest('.err').remove();if(cur.msgs.at(-1).role==='assistant'){cur.msgs.pop();[...msgs.querySelectorAll('.a')].at(-1)?.remove()}ask(cur)});
   if(a==='redo'&&!live()&&ready())guard(()=>{msgs.querySelectorAll('.err').forEach(e=>e.remove());if(cur.msgs.at(-1).role==='assistant')cur.msgs.pop();b.closest('.a').remove();ask(cur)})};
 $('f').onsubmit=e=>{e.preventDefault();send()};
@@ -867,7 +924,7 @@ $('app').addEventListener('click',e=>{if(gclick){e.stopPropagation();e.preventDe
 const gpeek=()=>{if(!G.on)return;const q=inp.getBoundingClientRect(),z=gc.getBoundingClientRect(),dx=q.left-z.left+40+Math.min(q.width-80,inp.value.length*8)-G.c.x,dy=q.top-z.top-G.c.y,l=Math.hypot(dx,dy)||1;G.want={x:dx/l,y:dy/l};G.idle=0};
 inp.addEventListener('focus',gpeek);inp.addEventListener('input',()=>{gpeek();if(!calm)for(const a of G.p)a.vy+=a.y<G.c.y?1.1:-.4});
 booted=true;
-{const id=load('ds-cur',0),c=chats.find(c=>c.id===id);cur=null;inp.value=typedIn[0]||'';open(c||null)}button();
+{const id=+location.hash.match(/^#c(\d+)$/)?.[1]||load('ds-cur',0),c=chats.find(c=>c.id===id);cur=null;inp.value=typedIn[0]||'';open(c||null);if(location.hash)history.replaceState(null,'',location.pathname);recover()}button();
 }
 </script>
 </body>
