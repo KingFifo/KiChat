@@ -36,6 +36,13 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .modes button[aria-pressed=true]{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a}
 .modes button[aria-pressed=true] svg{animation:turn .5s var(--ease)}
 
+#busy{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:8px;animation:word .4s var(--ease);box-shadow:0 10px 30px #0003}
+#busy p{margin:0 0 10px;font-size:15px;line-height:1.4}#busy div{display:flex;flex-wrap:wrap;gap:8px}#busy button{flex:1 1 40%;border:1px solid var(--line);font-size:15px}#busy .main{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#07131a;font-weight:600;border:0}
+#saved{margin:4px 14px;font-size:13px;line-height:1.35;color:var(--dim)}#saved.bad{color:var(--bad)}
+#toast{position:fixed;left:50%;top:12px;translate:-50% 0;z-index:8;max-width:92vw;background:var(--card);border:1px solid var(--line);border-radius:99px;box-shadow:0 10px 30px #0005;font-size:15px;padding:0 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:word .45s var(--ease)}
+.row .mk{flex:none;align-self:center;margin-left:12px;width:16px;height:16px}.row .mk.st.go{border-width:2.5px}.row .mk.neu{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.cut{font-size:14px;color:var(--dim);margin:0 0 4px}
+.lock{opacity:.6}
 /* Der Samsung-Browser dreht helle Farben dunkel. Dieser Filter dreht sie zurück. */
 .flip,.flip dialog{filter:invert(1) hue-rotate(180deg)}
 .flip canvas{filter:invert(1) hue-rotate(180deg)}
@@ -57,7 +64,7 @@ aside>button{display:flex;gap:12px;align-items:center;text-align:left;flex:none}
 #list p{color:var(--dim);font-size:14px;padding:0 14px}
 .row{display:flex;border-radius:12px;animation:left .4s var(--ease) backwards;animation-delay:calc(var(--i)*35ms)}
 .row.on{background:var(--tint)}
-.row button:first-child{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row button:not(.del){flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .del{color:var(--dim);font-size:13px;padding:0 12px;flex:none}.row .del.sure{color:var(--bad)}
 @keyframes left{from{opacity:0;transform:translateX(-18px)}}
 
@@ -239,6 +246,7 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
 <aside aria-label="Chats">
   <button id="new2"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neuer Chat</button>
   <div id="list"></div>
+  <p id="saved">Chats werden automatisch auf diesem Gerät gespeichert.</p>
   <button id="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Einstellungen</button>
 </aside>
 <div id="shade"></div>
@@ -250,11 +258,13 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
   <div id="log"><div id="msgs"></div></div>
   <div id="foot">
     <button id="down" class="ic" aria-label="Nach unten"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+    <div id="busy" hidden></div>
     <form id="f"><textarea id="in" rows="1" placeholder="Schreib eine Nachricht" aria-label="Nachricht"></textarea>
     <div class="bar"><button type="button" id="mbtn" class="pick" aria-haspopup="dialog"></button><button type="button" id="think" aria-pressed="false">Nachdenken</button><button id="go" class="ic"></button></div></form>
   </div>
 </div>
 <dialog id="pick" aria-label="Modell wählen"><div class="top"><h2>Modell wählen</h2><button type="button" id="px" class="ic" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="mlist"></div></dialog>
+<button type="button" id="toast" hidden></button>
 <dialog id="dlg" aria-label="Einstellungen">
   <div class="top"><span id="mini"></span><h2>Einstellungen</h2><button type="button" id="x" class="ic" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <section><h3>Deine APIs</h3><div id="apis"></div>
@@ -267,7 +277,7 @@ dialog input:not([type=checkbox]):focus,dialog textarea:focus{outline:0;border-c
 </dialog>
 <script>
 {
-const $=i=>document.getElementById(i),B=document.body,log=$('log'),msgs=$('msgs'),inp=$('in'),go=$('go'),dlg=$('dlg');
+let booted=false;const $=i=>document.getElementById(i),B=document.body,log=$('log'),msgs=$('msgs'),inp=$('in'),go=$('go'),dlg=$('dlg');
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -326,8 +336,8 @@ function models(){
   const L=[...P[prov()].models,...P.or.models],cur=L.find(x=>x[0]===mdl)||L[0];mdl=cur[0];paintHue();B.classList.toggle('boss',plain(mdl)==='boss');s.mname=cur[1];
   $('mbtn').innerHTML=badge(cur[1],24,cur[0])+'<span>'+esc(cur[1])+'</span>'+CH;
   const p=prov(),x=P[p];last[p]=mdl;
-  const tabs=Object.keys(P).length>1?'<div class="tabs" role="tablist" aria-label="API wechseln">'+Object.entries(P).map(([q,y])=>'<button type="button" role="tab" data-api="'+esc(q)+'" aria-selected="'+(q===p)+'">'+badge(y.firm||y.name,24,q+'::')+'<span>'+esc(y.name)+'</span></button>').join('')+'</div>':'';
-  inp.placeholder=Object.keys(P).length>1?'Nachricht über „'+x.name+'“':'Schreib eine Nachricht';
+  const tabs=Object.keys(P).length>1?'<div class="tabs" role="tablist" aria-label="API wechseln">'+Object.entries(P).map(([q,y])=>'<button type="button" role="tab" data-api="'+esc(q)+'" aria-selected="'+(q===p)+'">'+badge(y.firm||y.name,24,q+'::')+'<span>'+esc(y.name)+(booted&&holder(keys[q],cur)?' (arbeitet)':'')+'</span></button>').join('')+'</div>':'';
+  if(typeof place==='function'&&booted)place();
   const pw=v=>' aria-pressed="'+(v===mdl)+'"',pre=p==='or'?'':p+'::',duo=(v,t,d)=>'<button type="button" data-v="'+esc(pre+v)+'"'+pw(pre+v)+'>'+badge(t,34,pre+v)+'<b>'+t+'</b><small>'+d+'</small></button>';
   $('mlist').innerHTML=(tabs?tabs+'<p>Nur die markierte API wird benutzt. Nur dort geht Limit oder Guthaben ab.</p>':'')+
     '<div class="duo">'+duo('auto','Auto-Wahl','Liest deine Frage und nimmt das passende Modell')+(isOr(p)?duo('boss','Boss','Lässt mehrere Modelle zusammenarbeiten'):'')+'</div>'+
@@ -435,7 +445,7 @@ $('mlist').onclick=e=>{const vw=e.target.closest('[data-view]');if(vw){view=vw.d
 models();
 fetch('https://openrouter.ai/api/v1/models').then(x=>x.json()).then(j=>{
   const price=m=>{const a=+m.pricing?.prompt*1e6,b=+m.pricing?.completion*1e6;return m.id.endsWith(':free')||(a===0&&b===0)?0:[+a.toFixed(3),+b.toFixed(3)]};
-  shop=j.data.filter(m=>!m.id.startsWith('~')&&!/batch/i.test(m.id+m.name)&&!['scaledown/toolcall:free','openrouter/free'].includes(m.id)&&(!m.architecture?.output_modalities||m.architecture.output_modalities.join()==='text')).map(m=>{INFO[m.id]=(m.description||'').slice(0,200);const a=m.benchmarks?.artificial_analysis||{},e=(m.benchmarks?.design_arena||[]).find(x=>x.arena==='models'&&x.category==='codecategories')?.elo;const iq=a.intelligence_index??(a.coding_agent_index!=null?a.coding_agent_index+3:e?Math.max(1,e*.164-186):null);META[m.id]={iq,est:a.intelligence_index==null,at:m.created};TAIL[norm(m.id)]??=m.id;return[m.id,m.name.replace(/\s*\(free\)/i,'').replace(/^[^:]+:\s*/,'').trim(),price(m)]}).sort((a,b)=>!!a[2]-!!b[2]);
+  shop=j.data.filter(m=>!m.id.startsWith('~')&&!/batch/i.test(m.id+m.name)&&!['scaledown/toolcall:free','openrouter/free'].includes(m.id)&&(!m.architecture?.output_modalities||m.architecture.output_modalities.join()==='text')).map(m=>{INFO[m.id]=(m.description||'').slice(0,200);const a=m.benchmarks?.artificial_analysis||{},e=(m.benchmarks?.design_arena||[]).find(x=>x.arena==='models'&&x.category==='codecategories')?.elo;const iq=a.intelligence_index??(a.coding_agent_index!=null?a.coding_agent_index+3:e?Math.max(1,e*.164-186):null);META[m.id]={iq,est:a.intelligence_index==null,at:m.created,think:!!m.reasoning,must:!!m.reasoning?.mandatory};TAIL[norm(m.id)]??=m.id;return[m.id,m.name.replace(/\s*\(free\)/i,'').replace(/^[^:]+:\s*/,'').trim(),price(m)]}).sort((a,b)=>!!a[2]-!!b[2]);
   Object.keys(P).filter(isOr).forEach(stock);models()}).catch(()=>{});
 
 /* Text darstellen */
@@ -461,25 +471,37 @@ const md=t=>t.split('```').map((p,i)=>{
 /* Chats */
 let chats=load('ds-chats',null);
 if(!chats){const old=load('ds-chat',[]);chats=old.length?[{id:1,msgs:old}]:[]}
-let cur=null,ctl=null,stick=true;
+let cur=null,stick=true;
+/* Beim letzten Mal unterbrochene Antworten retten */
+for(const c of chats)if(c.draft){if(c.draft.t)c.msgs.push({role:'assistant',content:c.draft.t,cut:true,...(c.draft.via?{via:c.draft.via}:{})});delete c.draft}
+const typedIn=load('ds-typed',{});
+/* Laufende Antworten, eine pro Chat */
+const runs=new Map();let seq=0;
+const live=()=>cur&&runs.get(cur.id);
+const holder=(key,c)=>[...runs.values()].find(r=>r.key===key&&r.c!==c&&!r.wait);
 const title=c=>(c.msgs[0]?.content||'Neuer Chat').replace(/\s+/g,' ').slice(0,60);
-const store=()=>save('ds-chats',chats.slice(0,60));
+function store(){chats=chats.slice(0,80);
+  for(;;){try{localStorage.setItem('ds-chats',JSON.stringify(chats));$('saved').className='';$('saved').textContent='Chats werden automatisch auf diesem Gerät gespeichert.';return}
+    catch{const old=chats.findLast(c=>c!==cur&&!runs.has(c.id));$('saved').className='bad';$('saved').textContent='Der Speicher ist voll. Lösch alte Chats, damit neue gespeichert werden.';
+      let slim=false;for(const c of chats)for(const m of c.msgs)if(m.crew?.some(w=>w.text.length>200)){m.crew.forEach(w=>w.text=w.text.slice(0,200));slim=true}
+      if(!slim||!old)return}}}
 function list(){
   $('list').innerHTML=chats.length?'':'<p>Noch keine Chats.</p>';
-  chats.forEach((c,i)=>{const r=document.createElement('div');r.className='row'+(c===cur?' on':'');r.style.setProperty('--i',Math.min(i,12));
+  chats.forEach((c,i)=>{const r=document.createElement('div');r.className='row'+(c===cur?' on':'');r.style.setProperty('--i',Math.min(i,12));const run=runs.get(c.id);if(run||c.neu){const m=document.createElement('span');m.className='mk '+(run?'st go':'neu');m.title=run?'Arbeitet':'Neue Antwort';r.append(m)}
     const a=document.createElement('button'),d=document.createElement('button');a.textContent=title(c);d.textContent='Löschen';d.className='del';
     a.onclick=()=>{open(c);side(false)};
     d.onclick=()=>{if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Sicher?';setTimeout(()=>{d.classList.remove('sure');d.textContent='Löschen'},2500);return}
-      if(c===cur)open(null);chats=chats.filter(x=>x!==c);store();list()};
+      runs.get(c.id)?.me.abort();if(c===cur)open(null);chats=chats.filter(x=>x!==c);store();list()};
     r.append(a,d);$('list').append(r)});
 }
 function side(on){B.classList.toggle('open',on);if(on){inp.blur();list()}}
 function open(c){
   if(typeof jelEnd==='function')jelEnd();
-  ctl?.abort();cur=c;msgs.innerHTML='';B.classList.toggle('fresh',!c);$('ttl').textContent=c?title(c):'';
-  if(c){c.msgs.forEach(m=>m.role==='user'?user(m.content):answer(m.content,m.crew,m.via));if(c.msgs.at(-1)?.role==='user')again('Hier fehlt noch die Antwort.')}
+  typedIn[cur?.id||0]=inp.value;cur=c;save('ds-cur',c?.id||0);inp.value=typedIn[c?.id||0]||'';$('busy').hidden=true;if(c?.neu){delete c.neu;store()}
+  msgs.innerHTML='';B.classList.toggle('fresh',!c);$('ttl').textContent=c?title(c):'';
+  if(c){c.msgs.forEach(m=>m.role==='user'?user(m.content):answer(m.content,m.crew,m.via,m.cut));const run=runs.get(c.id);if(run)msgs.append(run.box);else if(c.msgs.at(-1)?.role==='user')again('Hier fehlt noch die Antwort.')}
   else start();
-  stick=true;bottom();list();gwake();
+  stick=true;bottom();list();gwake();size();place();
 }
 function start(){
   const h=new Date().getHours(),g=h<5?'Noch wach?':h<11?'Guten Morgen!':h<18?'Hey, was bauen wir?':'Guten Abend!';
@@ -487,7 +509,7 @@ function start(){
     ['Luau-Skript für einen Shop-Button','5 Ideen für ein Roblox-Spiel','Finde den Fehler in meinem Code:'].map((x,i)=>'<button type="button" data-act="say" style="--i:'+i+'">'+x+'</button>').join('')+'</div></div>';
 }
 function user(t,neu){const d=document.createElement('div');d.className='u'+(neu?' new':'');d.textContent=t;msgs.append(d);return d}
-function answer(t,crew,via){const d=document.createElement('div');d.className='a still'+(crew?' led':'');d.innerHTML=WAVE+(via?viaBox(via):'')+'<div class="crew">'+(crew||[]).map(card).join('')+'</div><div class="txt">'+md(t)+'</div>';acts(d,t);msgs.append(d);return d}
+function answer(t,crew,via,cut){const d=document.createElement('div');d.className='a still'+(crew?' led':'');d.innerHTML=WAVE+(via?viaBox(via):'')+'<div class="crew">'+(crew||[]).map(card).join('')+'</div><div class="txt">'+md(t)+'</div>'+(cut?'<p class="cut">Hier wurde die Antwort unterbrochen.</p>':'');acts(d,t);msgs.append(d);return d}
 function acts(d,t){msgs.querySelectorAll('[data-act=redo]').forEach(b=>b.remove());const x=document.createElement('div');x.className='acts';x.innerHTML='<button type="button" data-act="copy">Kopieren</button><button type="button" data-act="redo">Neu antworten</button>';x.raw=t;d.append(x)}
 function again(t){const d=document.createElement('div');d.className='err';d.textContent=t;const x=document.createElement('div');x.className='acts';x.innerHTML='<button type="button" data-act="retry">Nochmal versuchen</button>';d.append(x);msgs.append(d);bottom()}
 function bottom(){if(stick)log.scrollTop=log.scrollHeight}
@@ -496,37 +518,58 @@ $('down').onclick=()=>{log.scrollTo({top:log.scrollHeight,behavior:calm?'auto':'
 
 /* Senden */
 const why={400:'Die Anfrage wurde abgelehnt.',401:'Der API-Key ist falsch oder abgelaufen.',402:'Kein Guthaben auf deinem Konto.',429:'Limit erreicht. Warte kurz oder nimm ein anderes Modell.',500:'Der Anbieter hat gerade eine Störung.',503:'Das Modell ist überlastet.'};
-function button(){const on=!!ctl;B.classList.toggle('run',on);go.ariaLabel=on?'Stopp':'Senden';const k=on?'1':'0';if(go.dataset.k!==k){go.dataset.k=k;go.innerHTML=on?svg('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>'):svg('<path d="M12 19V5M6 11l6-6 6 6"/>')}go.classList.toggle('off',!on&&!inp.value.trim())}
+function button(){const on=!!live();B.classList.toggle('run',on);go.ariaLabel=on?'Stopp':'Senden';const k=on?'1':'0';if(go.dataset.k!==k){go.dataset.k=k;go.innerHTML=on?svg('<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>'):svg('<path d="M12 19V5M6 11l6-6 6 6"/>')}go.classList.toggle('off',!on&&!inp.value.trim())}
 function ready(){const p=prov();if(keys[p]&&!wrong(p,keys[p]))return true;sheet(p);$('k-'+p).focus();return false}
-function send(){
-  if(ctl)return ctl.abort();
-  const t=inp.value.trim();if(!t||!ready())return;
-  if(!cur){cur={id:Date.now(),msgs:[]};chats.unshift(cur);msgs.innerHTML='';B.classList.remove('fresh')}
-  else{chats=[cur,...chats.filter(c=>c!==cur)];msgs.querySelectorAll('.err').forEach(e=>e.remove())}
-  cur.msgs.push({role:'user',content:t});$('ttl').textContent=title(cur);store();
-  inp.value='';size();user(t,true);burst();ask();
+/* Ein Key arbeitet immer nur in einem Chat gleichzeitig */
+function place(){const p=prov(),h=holder(keys[p],cur);inp.placeholder=h&&!live()?'„'+P[p].name+'“ arbeitet gerade in einem anderen Chat':Object.keys(P).length>1?'Nachricht über „'+P[p].name+'“':'Schreib eine Nachricht';$('mbtn').classList.toggle('lock',!!h&&!live())}
+function guard(go){
+  const p=prov(),h=holder(keys[p],cur);if(!h){$('busy').hidden=true;return go()}
+  const alt=Object.keys(P).find(q=>q!==p&&keys[q]&&!wrong(q,keys[q])&&!holder(keys[q],cur)&&keys[q]!==keys[p]),box=$('busy');
+  box.innerHTML='<p><b>„'+esc(P[p].name)+'“ ist gerade besetzt.</b><br>Der Key arbeitet noch in „'+esc(title(h.c).slice(0,40))+'“.</p><div><button type="button" class="main" data-b="wait">Warten, dann senden</button>'+(alt?'<button type="button" data-b="alt">„'+esc(P[alt].name)+'“ nehmen</button>':'')+'<button type="button" data-b="stop">Dort stoppen</button></div>';
+  box.hidden=false;
+  box.onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(!b)return;box.hidden=true;
+    if(b==='alt'){const l=P[alt].models;mdl=l.some(m=>m[0]===last[alt])?last[alt]:l[0][0];models();keepSet()}
+    if(b==='stop')h.me.abort();
+    go()};
 }
+function send(){
+  const run=live();if(run)return run.me.abort();
+  if(!inp.value.trim()||!ready())return;
+  guard(()=>{
+    const t=inp.value.trim();if(!t)return;
+    delete typedIn[cur?.id||0];
+    if(!cur){cur={id:Date.now(),msgs:[]};chats.unshift(cur);msgs.innerHTML='';B.classList.remove('fresh')}
+    else{chats=[cur,...chats.filter(c=>c!==cur)];msgs.querySelectorAll('.err').forEach(e=>e.remove())}
+    cur.msgs.push({role:'user',content:t});$('ttl').textContent=title(cur);save('ds-cur',cur.id);store();
+    inp.value='';save('ds-typed',typedIn);size();user(t,true);burst();ask(cur)});
+}
+let toastT=0;function toast(t,go){const b=$('toast');b.textContent=t;b.hidden=false;b.onclick=()=>{b.hidden=true;go?.()};clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,6000)}
+/* Bildschirm anlassen, solange etwas läuft: im Standby stoppt das Handy die Verbindung */
+let lockS=null;async function awake(){try{if(runs.size&&!document.hidden){if(!lockS)lockS=await navigator.wakeLock?.request('screen')||null;lockS?.addEventListener('release',()=>lockS=null)}else if(lockS){await lockS.release();lockS=null}}catch{}}
+document.addEventListener('visibilitychange',awake);
 const nameOf=id=>id==='openrouter/free'?'Zufällig gratis':((shop||FREE).find(m=>m[0]===id)||[0,id.split('/').pop()])[1];
 const card=(w,i)=>'<details style="--i:'+i+'"><summary>'+badge(nameOf(w.id),34,w.id)+'<span><b>'+esc(nameOf(w.id))+'</b><small>'+esc(w.task)+'</small></span><span class="st '+w.st+'">'+(w.st==='ok'?'✓':w.st==='no'?'!':'')+'</span></summary><div>'+esc(w.text||(w.st==='no'?'Hat nicht geantwortet.':'Arbeitet noch …'))+'</div></details>';
 /* Eine ganze Antwort holen, ohne sie live anzuzeigen */
 async function call(id,messages,me,ms){
   const a=new AbortController(),end=()=>a.abort(),t=setTimeout(end,ms);me.signal.addEventListener('abort',end);
   try{
-    const r=await fetch(P.or.url,{method:'POST',signal:a.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+me.key},body:JSON.stringify({model:id,messages})});
+    const r=await fetch(P.or.url,{method:'POST',signal:a.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+me.key},body:JSON.stringify({model:id,messages,...brain(id,false)})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.error){const e=Error((why[r.status]||'Fehler '+r.status+'.')+(j.error?.message?' ('+j.error.message+')':''));e.code=r.ok?+j.error.code||500:r.status;throw e}
     const x=j.choices?.[0]?.message?.content;if(!x)throw Error('Leere Antwort.');return x;
   }finally{clearTimeout(t);me.signal.removeEventListener('abort',end)}
 }
+/* Ohne „Nachdenken“ sollen Modelle nicht minutenlang grübeln */
+const brain=(id,on)=>on?{reasoning:{enabled:true}}:META[plain(id)]?.think?{reasoning:META[plain(id)].must?{effort:'low'}:{enabled:false}}:{};
 const fatal=e=>e.code===401||e.code===402;
 /* Der Boss plant, das Team arbeitet, danach schreibt der Boss die Antwort */
 async function lead(c,me,sys,say,show){
-  const team=(shop?shop.filter(m=>!m[2]):FREE).map(m=>m[0]),history=c.msgs.slice(-8).map(m=>({role:m.role,content:m.content}));
+  const team=(shop?shop.filter(m=>!m[2]):FREE).map(m=>m[0]).filter(id=>!/lfm|omni/.test(id)),history=c.msgs.slice(-8).map(m=>({role:m.role,content:m.content}));
   let raw='',boss=BOSS[0],err;
   say('Der Boss plant …');
   const plan='Du leitest ein Team von KI-Modellen. Zerlege die letzte Anfrage in 2 oder 3 Teilaufgaben, die unabhängig voneinander gleichzeitig erledigt werden können, und gib jede dem Modell, das sie am besten kann. Ist die Anfrage einfach (Begrüßung, kurze Frage), lass das Team leer. Jede Aufgabe muss ohne den Chat verständlich sein.\nModelle:\n'+team.map(id=>'- '+id+': '+(SKILL[id]||INFO[id]||'Allrounder')).join('\n')+'\nAntworte nur mit JSON: {"team":[{"model":"id aus der Liste","kurz":"Aufgabe in höchstens 6 Wörtern","aufgabe":"genaue Anweisung"}]}';
-  for(boss of BOSS){try{raw=await call(boss,[{role:'system',content:plan},...history],me,60000);err=null;break}catch(e){if(me.signal.aborted)throw new DOMException('','AbortError');err=e;if(fatal(e))break}}
-  if(err)throw err;
+  for(boss of BOSS){try{raw=await call(boss,[{role:'system',content:plan},...history],me,30000);err=null;break}catch(e){if(me.signal.aborted)throw new DOMException('','AbortError');err=e;if(fatal(e))break}}
+  if(err)throw err.name==='AbortError'?Error('Der Boss hat zu lange gebraucht. Versuch es nochmal oder nimm die Auto-Wahl.'):err;
   let jobs=[];try{jobs=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1)).team||[]}catch{}
   jobs=(Array.isArray(jobs)?jobs:[]).filter(w=>w&&team.includes(w.model)&&typeof w.aufgabe==='string'&&w.aufgabe).slice(0,3);
   const crew=jobs.map(w=>({id:w.model,task:String(w.kurz||w.aufgabe).slice(0,90),st:'go',text:''}));
@@ -535,8 +578,8 @@ async function lead(c,me,sys,say,show){
     const last=c.msgs.at(-1).content;
     await Promise.all(jobs.map(async(w,i)=>{
       const q=[{role:'system',content:'Du bist Teil eines Teams. Erledige nur deine Teilaufgabe, knapp und fertig nutzbar.'},{role:'user',content:'Ursprüngliche Anfrage:\n'+last+'\n\nDeine Teilaufgabe:\n'+w.aufgabe}],o=crew[i];
-      try{o.text=await call(o.id,q,me,120000);o.st='ok'}
-      catch(e){if(!me.signal.aborted&&!fatal(e))try{o.id='openrouter/free';show(crew);o.text=await call(o.id,q,me,90000);o.st='ok'}catch{}if(o.st!=='ok')o.st='no'}
+      try{o.text=await call(o.id,q,me,70000);o.st='ok'}
+      catch(e){if(!me.signal.aborted&&!fatal(e))try{o.id='openrouter/free';show(crew);o.text=await call(o.id,q,me,45000);o.st='ok'}catch{}if(o.st!=='ok')o.st='no'}
       if(!me.signal.aborted)show(crew)}));
     if(me.signal.aborted)throw new DOMException('','AbortError');
   }
@@ -546,11 +589,16 @@ async function lead(c,me,sys,say,show){
   const system=[sys,brief].filter(Boolean).join('\n\n');
   return{boss,crew,messages:[...(system?[{role:'system',content:system}]:[]),...c.msgs.map(m=>({role:m.role,content:m.content}))]};
 }
-async function ask(){
-  const c=cur,p=prov(),me=ctl=new AbortController();me.key=keys[p];button();list();
-  const box=document.createElement('div');const led=plain(mdl)==='boss';box.className='a new busy'+(led?' led':'');box.innerHTML=WAVE+'<div class="crew"></div><div class="why"></div><div class="txt"><span class="shine">Moment, ich überlege …</span></div>';msgs.append(box);stick=true;bottom();
+/* Wartezeiten in Millisekunden: erstes Lebenszeichen, Pause mitten in der Antwort, reines Grübeln */
+const LIMIT={first:20000,firstLast:60000,own:40000,gap:40000,mull:50000,mullThink:240000};
+async function ask(c){
+  const p=prov(),pick=mdl,deep=think,led=plain(pick)==='boss',key=keys[p],me=new AbortController();me.key=key;
+  const box=document.createElement('div');box.className='a new busy'+(led?' led':'');box.innerHTML=WAVE+'<div class="crew"></div><div class="why"></div><div class="txt"><span class="shine"></span></div>';
+  const run={me,box,c,key,wait:false,seq:++seq};runs.set(c.id,run);
+  if(c===cur){msgs.append(box);stick=true;bottom()}
+  button();list();place();awake();
   const body=box.querySelector('.txt'),mind=box.querySelector('.why');
-  let via=null,crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,fail='',rd,last=0,raf=0;
+  let via=null,crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,fail='',rd=null,last=0,raf=0,phase='Moment, ich überlege',t0=Date.now();
   /* Neue Buchstaben blenden weich ein */
   const paint=full=>{
     if(thought){if(!mind.firstChild)mind.innerHTML='<details><summary></summary><div></div></details>';const q=mind.querySelector('summary');q.textContent=out||full?'Gedankengang':'Denkt nach …';q.className=out||full?'':'shine';mind.querySelector('div').textContent=thought;if(!out&&!full)body.textContent=''}
@@ -563,48 +611,74 @@ async function ask(){
           for(const[a,b,t]of births){const l=Math.max(a-from,i),r=Math.min(b-from,len2);if(r<=l)continue;if(l>i)f.append(x.data.slice(i,l));const sp=document.createElement('span');sp.className='fx';sp.style.animationDelay=-(now-t)+'ms';sp.textContent=x.data.slice(l,r);f.append(sp);i=r}
           if(i<len2)f.append(x.data.slice(i));x.replaceWith(f)}}
     }
-    bottom();
+    if(c===cur)bottom();
   };
-  let done;const typed=new Promise(r=>done=r);
+  /* Zeigt, was gerade passiert und wie lange schon */
+  const status=()=>{const e=body.querySelector('.shine'),n=Math.round((Date.now()-t0)/1000);if(e)e.textContent=phase+' …'+(n>4?' '+n+' s':'')};
+  const clock=setInterval(()=>{status();if(out&&c.draft?.t!==out){c.draft={t:out,...(via?{via}:{})};store()}},1000);
+  const say=t=>{phase=t;status()};status();
+  let done;let typed=new Promise(r=>done=r);
   const tick=now=>{
     if(me.signal.aborted||(over&&shown>=out.length))return done();
     if(now-last>40){last=now;if(shown<out.length)shown=Math.min(out.length,shown+Math.max(3,Math.ceil((out.length-shown)/(over?5:9))));if(out||thought)paint()}
     raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick);
-  const hide=()=>{if(document.hidden)done()};document.addEventListener('visibilitychange',hide);
-  const line=l=>{l=l.trim();if(!l.startsWith('data:'))return;l=l.slice(5).trim();if(l==='[DONE]')return;
-    const j=JSON.parse(l);if(j.error)throw Error(j.error.message);const d=j.choices?.[0]?.delta||{};out+=d.content||'';thought+=d.reasoning_content||d.reasoning||''};
+  const hide=()=>{if(document.hidden){done();if(out){c.draft={t:out,...(via?{via}:{})};store()}}};document.addEventListener('visibilitychange',hide);
   const stop=new Promise((_,no)=>me.signal.addEventListener('abort',()=>no(new DOMException('','AbortError'))));stop.catch(()=>{});
+  /* Ein Versuch mit einem Modell. Bricht ab, wenn zu lange nichts kommt. */
+  async function attempt(id,messages,first){
+    const a=new AbortController(),end=()=>a.abort();me.signal.addEventListener('abort',end);
+    let timer,late,slow=new Promise((_,no)=>late=no);slow.catch(()=>{});
+    const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>late(Object.assign(Error('Das Modell hat zu lange nicht geantwortet.'),{slow:true})),ms)};arm(first);
+    let mull=0;const reader=[];
+    const line=l=>{l=l.trim();if(!l.startsWith('data:'))return;l=l.slice(5).trim();if(l==='[DONE]')return;
+      const j=JSON.parse(l);if(j.error)throw Object.assign(Error(j.error.message||'Fehler beim Anbieter.'),{code:+j.error.code||500});const d=j.choices?.[0]?.delta||{},x=d.content||'',y=d.reasoning_content||d.reasoning||'';
+      if(x||y){arm(LIMIT.gap);if(!x&&!out){mull||=Date.now();if(Date.now()-mull>(deep?LIMIT.mullThink:LIMIT.mull))throw Object.assign(Error('Das Modell grübelt zu lange.'),{slow:true})}}
+      out+=x;thought+=y};
+    try{
+      const r=await Promise.race([stop,slow,fetch(P[p].url,{method:'POST',...(preview?{}:{signal:a.signal}),headers:{'Content-Type':'application/json',...heads(P[p].url,key)},body:JSON.stringify({model:plain(id),stream:true,...(isOr(p)?brain(id,deep):{}),messages})})]);
+      if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw Object.assign(Error((why[r.status]||'Fehler '+r.status+'.')+(m?' ('+m+')':'')),{code:r.status,day:/per-day/i.test(m)})}
+      rd=r.body.getReader();const dec=new TextDecoder();let buf='';
+      for(;;){const{value,done}=await Promise.race([stop,slow,rd.read()]);if(done)break;buf+=dec.decode(value,{stream:true});const q=buf.split('\n');buf=q.pop();q.forEach(line)}
+      if(buf)line(buf);
+      if(!out)throw Object.assign(Error('Es kam keine Antwort zurück.'),{slow:true});
+    }catch(e){end();throw e}
+    finally{clearTimeout(timer);me.signal.removeEventListener('abort',end)}
+  }
   try{
-    const sys=$('sys').value.trim();
-    let use=mdl,messages=[...(sys?[{role:'system',content:sys}]:[]),...c.msgs.map(m=>({role:m.role,content:m.content}))];
+    /* Warten, bis der Key frei ist */
+    const taken=()=>[...runs.values()].some(r=>r!==run&&r.key===key&&(!r.wait||r.seq<run.seq));
+    while(taken()){run.wait=true;say('Wartet, bis „'+P[p].name+'“ frei ist');await Promise.race([stop,new Promise(r=>run.wake=r)])}
+    run.wait=false;t0=Date.now();say('Moment, ich überlege');place();
+    const sys=$('sys').value.trim(),pre=p==='or'?'':p+'::';
+    let messages=[...(sys?[{role:'system',content:sys}]:[]),...c.msgs.map(m=>({role:m.role,content:m.content}))],l=[pick],why1='',auto=plain(pick)==='auto';
     if(led){
       const show=l=>{const a=box.querySelector('.crew'),was=[...a.children].map(d=>d.open);
-        l.forEach((w,i)=>{const n=document.createElement('template');n.innerHTML=card(w,i);const d=n.content.firstChild,o=a.children[i];if(!o)a.append(d);else if(o.outerHTML!==d.outerHTML){d.open=was[i];d.style.animation='none';o.replaceWith(d)}});bottom()};
-      const x=await Promise.race([stop,lead(c,me,sys,t=>{body.querySelector('.shine').textContent=t},show)]);
-      use=x.boss;messages=x.messages;crew=x.crew.length?x.crew:null;
+        l.forEach((w,i)=>{const n=document.createElement('template');n.innerHTML=card(w,i);const d=n.content.firstChild,o=a.children[i];if(!o)a.append(d);else if(o.outerHTML!==d.outerHTML){d.open=was[i];d.style.animation='none';o.replaceWith(d)}});if(c===cur)bottom()};
+      const x=await Promise.race([stop,lead(c,me,sys,say,show)]);
+      messages=x.messages;crew=x.crew.length?x.crew:null;l=[x.boss,...BOSS.filter(b=>b!==x.boss)].map(b=>pre+b);
+    }else if(auto){
+      const kind=sense(c);l=choose(p,kind);why1=KIND[kind]?.[0]||'Schnelle Frage';if(!l.length)throw Error('Für diese API sind keine Modelle geladen. Tipp in den Einstellungen auf „Prüfen“.');
+    }else if(isOr(p)&&!P[p].models.find(m=>m[0]===pick)?.[2])l=[pick,...choose(p,sense(c)).filter(v=>v!==pick)].slice(0,3);
+    for(let i=0;i<l.length;i++){
+      const id=l[i],name=(P[p].models.find(m=>m[0]===id)||[0,plain(id)])[1];
+      if(auto||(i&&!led)){via={id,name,why:auto?why1+(i?', Ersatz':''):'Ersatz, weil dein Modell nicht antwortet'};box.querySelector('.via')?.remove();box.querySelector('.crew').insertAdjacentHTML('beforebegin',viaBox(via))}
+      if(!led||i)say(i?'Zu langsam, ich nehme '+name:name+' denkt nach');
+      try{await attempt(id,messages,i===l.length-1?LIMIT.firstLast:auto||led?LIMIT.first:LIMIT.own);break}
+      catch(e){
+        if(e.name==='AbortError'||out||i===l.length-1||e.day||!(e.slow||[404,408,429,500,502,503,504,524,529].includes(e.code)))throw e;
+        thought='';mind.innerHTML='';body.innerHTML='<span class="shine"></span>';shown=seen=0;births=[]}
     }
-    const ask1=id=>Promise.race([stop,fetch(P[p].url,{method:'POST',headers:{'Content-Type':'application/json',...heads(P[p].url,keys[p])},
-      body:JSON.stringify({model:plain(id),stream:true,...(think&&isOr(p)?{reasoning:{enabled:true}}:{}),messages})})]);
-    let r;
-    if(plain(use)==='auto'){
-      const kind=sense(c),l=choose(p,kind),why=KIND[kind]?.[0]||'Schnelle Frage';if(!l.length)throw Error('Für diese API sind keine Modelle geladen. Tipp in den Einstellungen auf „Prüfen“.');
-      for(let i=0;i<l.length;i++){use=l[i];via={id:use,name:(P[p].models.find(m=>m[0]===use)||[0,plain(use)])[1],why:why+(i?', Ersatz':'')};box.querySelector('.crew').insertAdjacentHTML('beforebegin',viaBox(via));if(i)box.querySelector('.via').remove();
-        r=await ask1(use);if(r.ok||![404,408,429,500,502,503].includes(r.status)||i===l.length-1)break;
-        if(r.status===429&&/per-day/i.test(await r.clone().text()))break}
-    }else r=await ask1(use);
-    if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw Error((why[r.status]||'Fehler '+r.status+'.')+(m?' ('+m+')':''))}
-    rd=r.body.getReader();const dec=new TextDecoder();let buf='';
-    for(;;){const{value,done}=await Promise.race([stop,rd.read()]);if(done)break;buf+=dec.decode(value,{stream:true});const q=buf.split('\n');buf=q.pop();q.forEach(line)}
-    if(buf)line(buf);
-    if(!out)fail='Es kam keine Antwort zurück.';
   }catch(e){fail=e.name==='AbortError'?(out?'':'Abgebrochen.'):preview?'In der Vorschau geht das nicht. Öffne die Seite direkt in Chrome.':e instanceof TypeError?'Keine Verbindung zu '+P[p].name+'. Prüfe dein Internet.':e.message}
   over=true;
   if(me.signal.aborted)rd?.cancel().catch(()=>{});
-  else if(out&&!document.hidden)await Promise.race([typed,stop.catch(()=>{})]);
-  cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',hide);
-  if(out){c.msgs.push({role:'assistant',content:out,...(via?{via}:{}),...(crew?{crew:crew.map(w=>({...w,text:w.text.slice(0,4000)}))}:{})});store()}
-  if(ctl===me)ctl=null;button();
+  else if(out&&!document.hidden&&c===cur)await Promise.race([typed,stop.catch(()=>{})]);
+  cancelAnimationFrame(raf);clearInterval(clock);document.removeEventListener('visibilitychange',hide);
+  delete c.draft;
+  if(out)c.msgs.push({role:'assistant',content:out,...(fail||me.signal.aborted?{cut:true}:{}),...(via?{via}:{}),...(crew?{crew:crew.map(w=>({...w,text:w.text.slice(0,4000)}))}:{})});
+  runs.delete(c.id);runs.forEach(r=>r.wake?.());
+  if(c!==cur&&chats.includes(c)){c.neu=true;toast((out?'Fertig: ':'Fehler: ')+title(c).slice(0,40),()=>open(c))}
+  store();button();list();place();awake();
   if(c!==cur)return;
   if(out){paint(true);box.classList.replace('busy','still');acts(box,out)}else box.remove();
   if(fail)again(fail);
@@ -618,11 +692,12 @@ msgs.onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.d
   if(a==='say'){inp.value=b.textContent;size();inp.focus()}
   if(a==='code')copy(b.closest('.code').querySelector('code').textContent,b);
   if(a==='copy')copy(b.parentNode.raw,b);
-  if(a==='retry'&&!ctl&&ready()){b.closest('.err').remove();ask()}
-  if(a==='redo'&&!ctl&&ready()){if(cur.msgs.at(-1).role==='assistant')cur.msgs.pop();b.closest('.a').remove();ask()}};
+  if(a==='retry'&&!live()&&ready())guard(()=>{b.closest('.err').remove();if(cur.msgs.at(-1).role==='assistant'){cur.msgs.pop();[...msgs.querySelectorAll('.a')].at(-1)?.remove()}ask(cur)});
+  if(a==='redo'&&!live()&&ready())guard(()=>{msgs.querySelectorAll('.err').forEach(e=>e.remove());if(cur.msgs.at(-1).role==='assistant')cur.msgs.pop();b.closest('.a').remove();ask(cur)})};
 $('f').onsubmit=e=>{e.preventDefault();send()};
-inp.oninput=size;
-inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!ctl)send()}};
+inp.oninput=()=>{size();typedIn[cur?.id||0]=inp.value;clearTimeout(inp.tm);inp.tm=setTimeout(()=>save('ds-typed',typedIn),400)};
+addEventListener('pagehide',()=>{typedIn[cur?.id||0]=inp.value;save('ds-typed',typedIn);store()});navigator.storage?.persist?.().catch(()=>{});
+inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!live())send()}};
 $('menu').onclick=()=>side(true);$('shade').onclick=()=>side(false);
 $('new').onclick=$('new2').onclick=()=>{open(null);side(false)};
 function sheet(p){plus(false);drawApis(null,p);dlg.classList.remove('bye');dlg.showModal();dlg.scrollTop=0}
@@ -636,7 +711,7 @@ addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],
 const sky=$('sky'),cx=sky.getContext('2d');let W=0,H=0,dots=[],sparks=[],loop=0;
 function fit(){const d=Math.min(devicePixelRatio||1,2);W=sky.clientWidth;H=sky.clientHeight;sky.width=W*d;sky.height=H*d;cx.setTransform(d,0,0,d,0,0);if(calm)return;
   dots=Array.from({length:Math.min(60,W*H/9000|0)},()=>({x:Math.random()*W,y:Math.random()*H,z:.4+Math.random()*1.5,p:Math.random()*6}))}
-function draw(t){loop=0;cx.clearRect(0,0,W,H);const quick=ctl?3.2:1;
+function draw(t){loop=0;cx.clearRect(0,0,W,H);const quick=live()?3.2:1;
   for(const o of dots){o.y-=o.z*.16*quick;if(o.y<-4){o.y=H+4;o.x=Math.random()*W}cx.globalAlpha=.12+.3*(1+Math.sin(t/900+o.p))/2;cx.fillStyle=mode==='hell'?'hsl('+theme()+' 90% 62%)':'#fff';cx.beginPath();cx.arc(o.x,o.y,o.z,0,7);cx.fill()}
   sparks=sparks.filter(o=>(o.l-=.022)>0);
   for(const o of sparks){o.x+=o.a;o.y+=o.b;o.b+=.13;o.a*=.985;cx.globalAlpha=Math.min(1,o.l*1.5);cx.fillStyle='hsl('+o.h+' 95% 68%)';cx.beginPath();cx.arc(o.x,o.y,o.s*o.l+.6,0,7);cx.fill()}
@@ -707,7 +782,7 @@ function gstep(h){
   G.c={x:cx,y:cy};G.v={x:vx,y:vy};
   G.look.x+=(G.want.x-G.look.x)*.05;G.look.y+=(G.want.y-G.look.y)*.05;
   G.happy=Math.max(0,G.happy-dt);G.dizzy=Math.max(0,G.dizzy-dt);G.shake=Math.max(0,G.shake-dt*1.6);G.idle+=dt;
-  G.sleep=G.idle>22&&!hd&&!ctl;
+  G.sleep=G.idle>22&&!hd&&!live();
   if((G.next-=dt)<0){G.blink=.16;G.next=rnd(1.8,5);if(G.idle>4&&!G.sleep)G.want=Math.random()<.5?{x:0,y:0}:{x:rnd(-1,1),y:rnd(-.7,.7)}}
   G.blink=Math.max(0,G.blink-dt);
   if(G.sleep&&Math.random()<.007)G.bits.push({x:cx+R*.6,y:cy-R*.7,vx:.25,vy:-.45,l:1,s:rnd(12,20),type:'z',h:0,a:rnd(-.3,.3)});
@@ -791,7 +866,8 @@ addEventListener('touchmove',e=>{if(G.held)e.preventDefault()},{passive:false});
 $('app').addEventListener('click',e=>{if(gclick){e.stopPropagation();e.preventDefault();gclick=false}},true);
 const gpeek=()=>{if(!G.on)return;const q=inp.getBoundingClientRect(),z=gc.getBoundingClientRect(),dx=q.left-z.left+40+Math.min(q.width-80,inp.value.length*8)-G.c.x,dy=q.top-z.top-G.c.y,l=Math.hypot(dx,dy)||1;G.want={x:dx/l,y:dy/l};G.idle=0};
 inp.addEventListener('focus',gpeek);inp.addEventListener('input',()=>{gpeek();if(!calm)for(const a of G.p)a.vy+=a.y<G.c.y?1.1:-.4});
-open(null);button();
+booted=true;
+{const id=load('ds-cur',0),c=chats.find(c=>c.id===id);cur=null;inp.value=typedIn[0]||'';open(c||null)}button();
 }
 </script>
 </body>
