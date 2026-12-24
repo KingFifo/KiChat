@@ -306,6 +306,9 @@ let think=!!s.think;
 let cool=load('ds-cool',{});for(const k in cool)if(cool[k]<Date.now())delete cool[k];
 const empty=id=>cool[id]>Date.now();
 const drain=(id,sec)=>{cool[id]=Date.now()+clamp0(sec||600,30,6*3600)*1000;save('ds-cool',cool)};
+/* Träge oder hängende Modelle 10 Minuten nach hinten stellen */
+let lag=load('ds-lag',{});for(const k in lag)if(lag[k]<Date.now())delete lag[k];
+const lame=id=>{lag[id]=Date.now()+6e5;save('ds-lag',lag)},lazy=id=>lag[id]>Date.now();
 const clamp0=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* Weitere Anbieter: ein Key pro Anbieter */
 const PRE={or:['OpenRouter','https://openrouter.ai/api/v1','https://openrouter.ai/keys','Gratis und bezahlt'],claude:['Claude','https://api.anthropic.com/v1','https://platform.claude.com/settings/keys','Braucht Guthaben'],groq:['Groq','https://api.groq.com/openai/v1','https://console.groq.com/keys','Gratis-Limit'],gemini:['Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai','https://aistudio.google.com/apikey','Gratis-Limit, ab 18'],mistral:['Mistral','https://api.mistral.ai/v1','https://console.mistral.ai/api-keys','Kann kosten'],deepseek:['DeepSeek','https://api.deepseek.com','https://platform.deepseek.com/api_keys','Braucht Guthaben'],cerebras:['Cerebras','https://api.cerebras.ai/v1','https://cloud.cerebras.ai','Kann kosten'],openai:['OpenAI','https://api.openai.com/v1','https://platform.openai.com/api-keys','Braucht Guthaben']};
@@ -320,7 +323,7 @@ function stock(p){const paid=p==='or'?paidOr:apis.find(a=>a.id===p)?.paid,pre=p=
 const mount=a=>{const k=PRE[kind(a.id)];P[a.id]={name:a.name,url:a.base+'/chat/completions',base:a.base,site:k?.[2],firm:k?.[0],models:[[a.id+'::auto','Auto-Wahl'],...(a.models||[]).map(m=>[a.id+'::'+m,m.replace(/^.*\//,'')])]};if(isOr(a.id))stock(a.id)};
 apis.forEach(mount);P.or.firm='OpenRouter';if(s.orName)P.or.name=s.orName;
 const heads=(url,key)=>({Authorization:'Bearer '+key,...(url.startsWith('https://api.anthropic.com/')?{'anthropic-dangerous-direct-browser-access':'true',...(url.endsWith('/models')?{'x-api-key':key,'anthropic-version':'2023-06-01'}:{})}:{})});
-const prov=()=>{const p=mdl.includes('::')?mdl.split('::')[0]:'or';return P[p]?p:'or'},plain=id=>id.includes('::')?id.slice(id.indexOf('::')+2):id;
+const prov=(v=mdl)=>{const p=v.includes('::')?v.split('::')[0]:'or';return P[p]?p:'or'},plain=id=>id.includes('::')?id.slice(id.indexOf('::')+2):id;
 const wrong=(p,k)=>!k?'':/^sk-mel-/.test(k)?'Das ist ein Melious-Key. Der geht hier nicht.':isOr(p)&&!k.startsWith('sk-or-')?'Das ist kein OpenRouter-Key. Der beginnt mit sk-or-.':!isOr(p)&&k.startsWith('sk-or-')?'Das ist ein OpenRouter-Key. Er gehört zu OpenRouter.':'';
 const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const hue=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360;
@@ -499,8 +502,8 @@ const jobs=()=>new Promise(ok=>{let r;try{r=indexedDB.open('ki-chat',1)}catch{re
   r.onsuccess=()=>{const q=r.result.transaction('jobs').objectStore('jobs').getAll();q.onsuccess=()=>{ok(q.result);r.result.close()};q.onerror=()=>ok([])}});
 const jobOf=async id=>(await jobs()).find(j=>j.chat===id);
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
-/* Wartet, bis der Helfer fertig ist oder sich 25 s nicht mehr gemeldet hat */
-async function follow(id,step,me){for(;;){const j=await jobOf(id);if(!j||me?.signal.aborted)return j;step?.(j);if(j.done||Date.now()-j.at>25000)return j;await nap(500)}}
+/* Wartet, bis der Helfer fertig ist oder sich 12 s nicht (er meldet sich alle 5 s) mehr gemeldet hat */
+async function follow(id,step,me){for(;;){const j=await jobOf(id);if(!j||me?.signal.aborted)return j;step?.(j);if(j.done||Date.now()-j.at>12000)return j;await nap(500)}}
 /* Laufende Antworten, eine pro Chat */
 const runs=new Map();let seq=0;
 const live=()=>cur&&runs.get(cur.id);
@@ -594,8 +597,9 @@ async function lead(c,me,sys,say,show){
   let raw='',boss=BOSS[0],err;
   say('Der Boss plant …');
   const plan='Du leitest ein Team von KI-Modellen. Zerlege die letzte Anfrage in 2 oder 3 Teilaufgaben, die unabhängig voneinander gleichzeitig erledigt werden können, und gib jede dem Modell, das sie am besten kann. Ist die Anfrage einfach (Begrüßung, kurze Frage), lass das Team leer. Jede Aufgabe muss ohne den Chat verständlich sein.\nModelle:\n'+team.map(id=>'- '+id+': '+(SKILL[id]||INFO[id]||'Allrounder')).join('\n')+'\nAntworte nur mit JSON: {"team":[{"model":"id aus der Liste","kurz":"Aufgabe in höchstens 6 Wörtern","aufgabe":"genaue Anweisung"}]}';
-  for(boss of BOSS){try{raw=await call(boss,[{role:'system',content:plan},...history],me,30000);err=null;break}catch(e){if(me.signal.aborted)throw new DOMException('','AbortError');err=e;if(fatal(e))break}}
-  if(err)throw err.name==='AbortError'?Error('Der Boss hat zu lange gebraucht. Versuch es nochmal oder nimm die Auto-Wahl.'):err;
+  for(boss of [...BOSS].sort((a,b)=>lazy(a)-lazy(b))){try{raw=await call(boss,[{role:'system',content:plan},...history],me,15000);err=null;break}catch(e){if(me.signal.aborted)throw new DOMException('','AbortError');err=e;if(e.name==='AbortError')lame(boss);if(fatal(e))break}}
+  /* Kein Plan da? Dann antwortet der Boss gleich selbst */
+  if(err&&fatal(err))throw err;
   let jobs=[];try{jobs=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1)).team||[]}catch{}
   jobs=(Array.isArray(jobs)?jobs:[]).filter(w=>w&&team.includes(w.model)&&typeof w.aufgabe==='string'&&w.aufgabe).slice(0,3);
   const crew=jobs.map(w=>({id:w.model,task:String(w.kurz||w.aufgabe).slice(0,90),st:'go',text:''}));
@@ -604,8 +608,8 @@ async function lead(c,me,sys,say,show){
     const last=c.msgs.at(-1).content;
     await Promise.all(jobs.map(async(w,i)=>{
       const q=[{role:'system',content:'Du bist Teil eines Teams. Erledige nur deine Teilaufgabe, knapp und fertig nutzbar.'},{role:'user',content:'Ursprüngliche Anfrage:\n'+last+'\n\nDeine Teilaufgabe:\n'+w.aufgabe}],o=crew[i];
-      try{o.text=await call(o.id,q,me,70000);o.st='ok'}
-      catch(e){if(!me.signal.aborted&&!fatal(e))try{o.id='openrouter/free';show(crew);o.text=await call(o.id,q,me,45000);o.st='ok'}catch{}if(o.st!=='ok')o.st='no'}
+      try{o.text=await call(o.id,q,me,45000);o.st='ok'}
+      catch(e){if(!me.signal.aborted&&!fatal(e))try{o.id='openrouter/free';show(crew);o.text=await call(o.id,q,me,25000);o.st='ok'}catch{}if(o.st!=='ok')o.st='no'}
       if(!me.signal.aborted)show(crew)}));
     if(me.signal.aborted)throw new DOMException('','AbortError');
   }
@@ -616,15 +620,19 @@ async function lead(c,me,sys,say,show){
   return{boss,crew,messages:[...(system?[{role:'system',content:system}]:[]),...c.msgs.map(m=>({role:m.role,content:m.content}))]};
 }
 /* Wartezeiten in Millisekunden: erstes Lebenszeichen, Pause mitten in der Antwort, reines Grübeln */
-const LIMIT={first:20000,firstLast:60000,own:40000,gap:40000,mull:50000,mullThink:240000};
-async function ask(c){
-  const p=prov(),pick=mdl,deep=think,led=plain(pick)==='boss',key=keys[p],me=new AbortController();me.key=key;
+/* race: so lange darf ein Gratis-Modell schweigen, bevor ein zweites parallel startet */
+const LIMIT={race:8000,racePick:15000,first:20000,firstLast:60000,own:40000,gap:40000,mull:50000,mullThink:240000};
+async function ask(c,pick=mdl,n=0){
+  const p=prov(pick),deep=think,led=plain(pick)==='boss',key=keys[p],me=new AbortController();me.key=key;
   const box=document.createElement('div');box.className='a new busy'+(led?' led':'');box.innerHTML=WAVE+'<div class="crew"></div><div class="why"></div><div class="txt"><span class="shine"></span></div>';
   const run={me,box,c,key,wait:false,seq:++seq};runs.set(c.id,run);
+  /* Merken, dass hier eine Antwort fehlt: recover() holt sie nach, falls die Seite vorher endet */
+  c.wait={pick,n,at:Date.now()};store();
+  navigator.locks?.request('ki-'+c.id,()=>new Promise(r=>run.free=r)).catch(()=>{});
   if(c===cur){msgs.append(box);stick=true;bottom()}
   button();list();place();awake();
   const body=box.querySelector('.txt'),mind=box.querySelector('.why');
-  let via=null,crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,dayOut=false,fail='',rd=null,last=0,raf=0,phase='Moment, ich überlege',t0=Date.now();
+  let via=null,crew=null,out='',thought='',shown=0,births=[],seen=0,over=false,dayOut=false,fail='',win=null,front=null,last=0,raf=0,phase='Moment, ich überlege',t0=Date.now();
   /* Neue Buchstaben blenden weich ein */
   const paint=full=>{
     if(thought){if(!mind.firstChild)mind.innerHTML='<details><summary></summary><div></div></details>';const q=mind.querySelector('summary');q.textContent=out||full?'Gedankengang':'Denkt nach …';q.className=out||full?'':'shine';mind.querySelector('div').textContent=thought;if(!out&&!full)body.textContent=''}
@@ -651,29 +659,34 @@ async function ask(c){
   raf=requestAnimationFrame(tick);
   const hide=()=>{if(document.hidden){done();if(out){c.draft={t:out,...(via?{via}:{})};store()}}};document.addEventListener('visibilitychange',hide);
   const stop=new Promise((_,no)=>me.signal.addEventListener('abort',()=>no(new DOMException('','AbortError'))));stop.catch(()=>{});
+  /* Das erste Modell, das Text liefert, gewinnt. Die anderen hören auf. */
+  const lanes=[],claim=x=>{if(win)return win===x;win=front=x;lanes.forEach(y=>{if(y!==x)y.end?.()});thought=x.thought;chip(x);return true};
+  const chip=x=>{via=x.via;box.querySelector('.via')?.remove();if(via)box.querySelector('.crew').insertAdjacentHTML('beforebegin',viaBox(via))};
   /* Ein Versuch mit einem Modell. Bricht ab, wenn zu lange nichts kommt. */
-  async function attempt(id,messages,first){
-    const a=new AbortController(),tag=c.id+'-'+Date.now(),end=()=>{a.abort();tell({stop:tag})};me.signal.addEventListener('abort',end);
-    const url=P[p].url+(navigator.serviceWorker?.controller?'#ki='+encodeURIComponent(JSON.stringify({chat:c.id,try:tag,p,note,via})):'');
-    let timer,late,slow=new Promise((_,no)=>late=no);slow.catch(()=>{});
+  async function attempt(lane,messages,first){
+    const id=lane.id,a=new AbortController(),tag=c.id+'-'+Date.now()+'-'+lanes.length,end=()=>{a.abort();tell({stop:tag})};me.signal.addEventListener('abort',end);
+    const halt=new Promise((_,no)=>lane.end=()=>{end();no(new DOMException('','AbortError'))});halt.catch(()=>{});
+    const url=P[p].url+(navigator.serviceWorker?.controller?'#ki='+encodeURIComponent(JSON.stringify({chat:c.id,try:tag,p,note,via:lane.via,next:lane.next})):'');
+    let timer,late,naps=0,slow=new Promise((_,no)=>late=no);slow.catch(()=>{});
     const arm=ms=>{clearTimeout(timer);const due=Date.now()+ms;
       /* War das Handy im Standby, erst nachsehen, was angekommen ist */
-      timer=setTimeout(()=>{if(Date.now()-due>4000||document.hidden)return arm(8000);late(Object.assign(Error('Das Modell hat zu lange nicht geantwortet.'),{slow:true}))},ms)};arm(first);
-    let mull=0;const reader=[];
+      timer=setTimeout(()=>{if(Date.now()-due>4000&&naps++<2)return arm(8000);late(Object.assign(Error('Das Modell hat zu lange nicht geantwortet.'),{slow:true}))},ms)};arm(first);
+    let mull=0;
     const line=l=>{l=l.trim();if(!l.startsWith('data:'))return;l=l.slice(5).trim();if(l==='[DONE]')return;
       const j=JSON.parse(l);if(j.error)throw Object.assign(Error(j.error.message||'Fehler beim Anbieter.'),{code:+j.error.code||500});const d=j.choices?.[0]?.delta||{},x=d.content||'',y=d.reasoning_content||d.reasoning||'';
-      if(x||y){arm(LIMIT.gap);if(!x&&!out){mull||=Date.now();if(Date.now()-mull>(deep?LIMIT.mullThink:LIMIT.mull))throw Object.assign(Error('Das Modell grübelt zu lange.'),{slow:true})}}
-      out+=x;thought+=y};
+      if(x||y){arm(LIMIT.gap);if(!x&&!lane.out){mull||=Date.now();if(Date.now()-mull>(deep?LIMIT.mullThink:LIMIT.mull))throw Object.assign(Error('Das Modell grübelt zu lange.'),{slow:true})}}
+      if(x&&!claim(lane))throw new DOMException('','AbortError');
+      lane.out+=x;lane.thought+=y;if(win===lane)out=lane.out;if(front===lane)thought=lane.thought};
     try{
-      const r=await Promise.race([stop,slow,fetch(url,{method:'POST',...(preview?{}:{signal:a.signal}),headers:{'Content-Type':'application/json',...heads(P[p].url,key)},body:JSON.stringify({model:plain(id),stream:true,...(isOr(p)?brain(id,deep):{}),messages})})]);
+      const r=await Promise.race([stop,halt,slow,fetch(url,{method:'POST',...(preview?{}:{signal:a.signal}),headers:{'Content-Type':'application/json',...heads(P[p].url,key)},body:JSON.stringify({model:plain(id),stream:true,...(isOr(p)?brain(id,deep):{}),messages})})]);
       if(!r.ok){let m='';try{m=(await r.json()).error.message}catch{}throw Object.assign(Error((why[r.status]||'Fehler '+r.status+'.')+(m?' ('+m+')':'')),{code:r.status,day:/per-day|free-models-per/i.test(m),wait:+r.headers.get('Retry-After')||0})}
-      rd=r.body.getReader();const dec=new TextDecoder();let buf='';
-      for(;;){const{value,done}=await Promise.race([stop,slow,rd.read()]);if(done)break;buf+=dec.decode(value,{stream:true});const q=buf.split('\n');buf=q.pop();q.forEach(line)}
+      const rd=r.body.getReader();const dec=new TextDecoder();let buf='';
+      for(;;){const{value,done}=await Promise.race([stop,halt,slow,rd.read()]);if(done)break;buf+=dec.decode(value,{stream:true});const q=buf.split('\n');buf=q.pop();q.forEach(line)}
       if(buf)line(buf);
-      if(!out)throw Object.assign(Error('Es kam keine Antwort zurück.'),{slow:true});
+      if(!lane.out)throw Object.assign(Error('Es kam keine Antwort zurück.'),{slow:true});
     }catch(e){
       /* Verbindung der Seite weg, aber der Helfer liest noch? Dann von ihm übernehmen. */
-      if(e instanceof TypeError&&!me.signal.aborted){const j=await jobOf(c.id);if(j?.try===tag){clearTimeout(timer);const k=await follow(c.id,x=>{if(x.text.length>out.length)out=x.text},me);if(k?.done&&!k.err&&k.text){out=k.text;return}}}
+      if(e instanceof TypeError&&!me.signal.aborted){const j=await jobOf(c.id);if(j?.try===tag){clearTimeout(timer);const k=await follow(c.id,x=>{if(x.text.length>out.length&&claim(lane))lane.out=out=x.text},me);if(k?.done&&!k.err&&k.text&&claim(lane)){lane.out=out=k.text;return}}}
       end();throw e}
     finally{clearTimeout(timer);me.signal.removeEventListener('abort',end)}
   }
@@ -695,25 +708,34 @@ async function ask(c){
       /* Ersatz, falls das Limit leer ist. Bei Bezahl-Anbietern nie auf ein teureres Modell wechseln. */
       const freeish=['or','groq','gemini','cerebras'].includes(kind(p)),mine=meta(pick).iq??99;
       l=[pick,...choose(p,sense(c)).filter(v=>v!==pick&&(freeish||(meta(v).iq??0)<mine))].slice(0,4)}
-    {const full=l.filter(empty);if(full.length<l.length)l=[...l.filter(v=>!empty(v)),...full]}
-    let why2='';
-    for(let i=0;i<l.length;i++){
-      const id=l[i],name=(P[p].models.find(m=>m[0]===id)||[0,plain(id)])[1];
-      if(auto||(!led&&id!==pick)){via={id,name,why:auto?why1+(i?', Ersatz':''):why2||'Ersatz, das Limit deines Modells ist leer'};box.querySelector('.via')?.remove();box.querySelector('.crew').insertAdjacentHTML('beforebegin',viaBox(via))}
-      if(!led||i)say(i?why2.replace('Ersatz, ','')+', jetzt '+name:name+' denkt nach');
-      try{await attempt(id,messages,i===l.length-1?LIMIT.firstLast:auto||led?LIMIT.first:LIMIT.own);break}
-      catch(e){
-        if(e.code===429&&!e.day)drain(id,e.wait);
-        if(e.name==='AbortError'||out||i===l.length-1||e.day||!(e.slow||[402,404,408,429,500,502,503,504,524,529].includes(e.code)))throw e;
-        why2='Ersatz, '+(e.code===429?'Limit leer':e.code===402?'kein Guthaben':e.slow?'zu langsam':'Modell gestört');
-        thought='';mind.innerHTML='';body.innerHTML='<span class="shine"></span>';shown=seen=0;births=[]}
-    }
+    {const full=l.filter(empty);if(full.length<l.length)l=[...l.filter(v=>!empty(v)),...full];if(auto||led)l.sort((a,b)=>empty(a)-empty(b)||lazy(a)-lazy(b))}
+    const viaOf=(id,w)=>auto||(!led&&id!==pick)?{id,name:label(id),why:auto?why1+(w?', Ersatz':''):w||'Ersatz für dein Modell'}:null,label=id=>(P[p].models.find(m=>m[0]===id)||[0,plain(id)])[1];
+    /* Parallel nur bei Gratis-Modellen, sonst würde es doppelt kosten */
+    const free=id=>isOr(p)&&!P[p].models.find(m=>m[0]===id)?.[2];
+    await new Promise((ok,no)=>{
+      let i=0,alive=0,timer;
+      const quit=e=>{clearTimeout(timer);lanes.forEach(x=>x.end?.());no(e)};
+      const start=w=>{
+        clearTimeout(timer);const at=i++,id=l[at],lane={id,out:'',thought:'',via:viaOf(id,w),next:l.slice(at+1).map(v=>({model:plain(v),via:viaOf(v,'Ersatz'),...(isOr(p)?brain(v,deep):{})}))};
+        lanes.push(lane);alive++;if(!front||front.dead){front=lane;thought=''}chip(lane);
+        if(!led||at)say(at?w.replace('Ersatz, ','')+', jetzt '+label(id):label(id)+' denkt nach');
+        attempt(lane,messages,i>=l.length?LIMIT.firstLast:auto||led?LIMIT.first:LIMIT.own).then(()=>{clearTimeout(timer);lanes.forEach(x=>{if(x!==lane&&!x.dead)lame(x.id)});ok()},e=>{
+          alive--;lane.dead=true;
+          if(e.code===429&&!e.day)drain(id,e.wait);else if(e.slow||e.code>=500)lame(id);
+          if(me.signal.aborted)return quit(e);
+          if(win){if(win===lane)quit(e);else if(e.name==='AbortError')lame(id);return}
+          const go=e.slow||[402,404,408,429,500,502,503,504,524,529].includes(e.code);
+          if(e.day||fatal(e)&&e.code===401||(!go&&!alive))return quit(e);
+          if(front===lane){front=lanes.find(x=>!x.dead)||null;thought=front?.thought||'';mind.innerHTML='';if(!out)body.innerHTML='<span class="shine"></span>'}
+          if(go&&i<l.length)start('Ersatz, '+(e.code===429?'Limit leer':e.code===402?'kein Guthaben':e.slow?'zu langsam':'Modell gestört'));
+          else if(!alive)quit(e)});
+        if(!deep&&i<l.length&&free(id)&&free(l[i]))timer=setTimeout(()=>{if(!win&&alive<2)start('Ersatz, zu langsam')},auto||led?LIMIT.race:LIMIT.racePick)};
+      start()});
   }catch(e){if(e.day)dayOut=true;fail=e.name==='AbortError'?(out?'':'Abgebrochen.'):e.day?'Das Gratis-Limit von „'+P[p].name+'“ ist für heute leer.':preview?'In der Vorschau geht das nicht. Öffne die Seite direkt in Chrome.':e instanceof TypeError?'Keine Verbindung zu '+P[p].name+'. Prüfe dein Internet.':e.message}
   over=true;
-  if(me.signal.aborted)rd?.cancel().catch(()=>{});
-  else if(out&&!document.hidden&&c===cur)await Promise.race([typed,stop.catch(()=>{})]);
+  if(!me.signal.aborted&&out&&!document.hidden&&c===cur)await Promise.race([typed,stop.catch(()=>{})]);
   cancelAnimationFrame(raf);clearInterval(clock);document.removeEventListener('visibilitychange',hide);
-  delete c.draft;
+  delete c.draft;delete c.wait;run.free?.();
   if(out)c.msgs.push({role:'assistant',content:out,...(fail||me.signal.aborted?{cut:true}:{}),...(via?{via}:{}),...(crew?{crew:crew.map(w=>({...w,text:w.text.slice(0,4000)}))}:{})});
   runs.delete(c.id);runs.forEach(r=>r.wake?.());tell({clear:c.id});
   if(c!==cur&&chats.includes(c)){c.neu=true;toast((out?'Fertig: ':'Fehler: ')+title(c).slice(0,40),()=>open(c))}
@@ -729,18 +751,30 @@ async function ask(c){
 }
 /* Nach dem Öffnen: Antworten übernehmen, die der Helfer weitergelesen hat */
 async function recover(){
-  for(const j of await jobs()){
+  await resume(await jobs());
+}
+async function resume(todo){
+  for(const j of todo){
     const c=chats.find(c=>c.id===j.chat);if(!c||runs.has(c.id)){if(!c)tell({clear:j.chat});continue}
     const m=c.msgs.at(-1),open1=m?.role==='user'||m?.cut;if(!open1){tell({clear:j.chat});continue}
-    const take=k=>{if(!k?.text)return;const n={role:'assistant',content:k.text,...(k.done&&!k.err?{}:{cut:true}),...(k.via?{via:k.via}:{})};if(c.msgs.at(-1).role==='assistant'){if(c.msgs.at(-1).content.length>k.text.length)return;c.msgs.pop()}c.msgs.push(n);store()};
-    if(j.done||Date.now()-j.at>25000){take(j);tell({clear:j.chat});if(c===cur)open(c);else{c.neu=true;list()}continue}
+    const take=k=>{if(!k?.text)return;delete c.wait;const n={role:'assistant',content:k.text,...(k.done&&!k.err?{}:{cut:true}),...(k.via?{via:k.via}:{})};if(c.msgs.at(-1).role==='assistant'){if(c.msgs.at(-1).content.length>k.text.length)return;c.msgs.pop()}c.msgs.push(n);store()};
+    if(j.done||Date.now()-j.at>12000){take(j);tell({clear:j.chat});if(c===cur)open(c);else{c.neu=true;list()}continue}
     /* Er arbeitet noch: live mitlesen */
     if(m.cut)c.msgs.pop();
     const me=new AbortController(),box=document.createElement('div');box.className='a new busy';box.innerHTML=WAVE+(j.via?viaBox(j.via):'')+'<div class="txt"><span class="shine">Arbeitet im Hintergrund weiter …</span></div>';
-    runs.set(c.id,{me,box,c,key:keys[j.p],wait:false,seq:++seq});me.signal.addEventListener('abort',()=>tell({stop:j.try}));
+    runs.set(c.id,{me,box,c,key:keys[j.p],wait:false,seq:++seq});me.signal.addEventListener('abort',()=>{delete c.wait;tell({halt:c.id})});
     if(c===cur)open(c);
-    follow(c.id,k=>{if(k.text){box.querySelector('.txt').innerHTML=md(k.text);if(c===cur)bottom()}},me).then(k=>{runs.delete(c.id);runs.forEach(r=>r.wake?.());take(k&&me.signal.aborted?{...k,done:false}:k);tell({clear:c.id});if(c===cur)open(c);else{c.neu=true;toast('Fertig: '+title(c).slice(0,40),()=>open(c))}button();list();place()});
+    follow(c.id,k=>{if(k.text){box.querySelector('.txt').innerHTML=md(k.text);if(c===cur)bottom()}},me).then(k=>{runs.delete(c.id);runs.forEach(r=>r.wake?.());take(k&&me.signal.aborted?{...k,done:false}:k);tell({clear:c.id});if(c===cur)open(c);else{c.neu=true;toast('Fertig: '+title(c).slice(0,40),()=>open(c))}button();list();place();if(!k?.text)missed()});
   }
+  await missed();
+}
+/* Seite war zu, bevor etwas ankam (Handy hat den Browser beendet, Boss plante noch): neu fragen, höchstens zweimal */
+async function missed(){
+  await nap(300);const held=new Set(((await navigator.locks?.query().catch(()=>null))?.held||[]).map(x=>x.name));
+  for(const c of chats){const w=c.wait;if(!w||runs.has(c.id)||held.has('ki-'+c.id))continue;
+    const p=prov(w.pick);
+    if(c.msgs.at(-1)?.role!=='user'||w.n>=2||Date.now()-w.at>864e5||!keys[p]||(w.pick.includes('::')&&!P[w.pick.split('::')[0]])||!navigator.locks){delete c.wait;store();continue}
+    if(c===cur)msgs.querySelectorAll('.err').forEach(e=>e.remove());ask(c,w.pick,w.n+1)}
 }
 navigator.serviceWorker?.addEventListener('message',e=>{const c=chats.find(c=>c.id===e.data?.open);if(c&&c!==cur)open(c)});
 function size(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,170)+'px';button()}

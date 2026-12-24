@@ -12,9 +12,11 @@ const jobs = new Map();
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
+const kill = j => { j.dead = true; j.ctl?.abort(); };
 self.addEventListener('message', e => {
   const m = e.data || {};
-  if (m.stop) { const j = jobs.get(m.stop); if (j) { j.dead = true; j.ctl.abort(); } }
+  if (m.stop) { const j = jobs.get(m.stop); if (j) kill(j); }
+  if (m.halt) for (const j of jobs.values()) if (j.chat === m.halt) kill(j);
   if (m.clear) e.waitUntil(del(m.clear));
 });
 
@@ -23,37 +25,57 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'POST' || !url.hash.startsWith('#ki=')) return;
   let info; try { info = JSON.parse(decodeURIComponent(url.hash.slice(4))); } catch { return; }
   url.hash = '';
-  const job = { ctl: new AbortController(), dead: false }; jobs.set(info.try, job);
-  let finish; e.waitUntil(new Promise(r => finish = r));
-  e.respondWith((async () => {
-    try {
-      const body = await e.request.text(), headers = new Headers();
-      for (const [k, v] of e.request.headers) if (/^(authorization|content-type|anthropic-|x-api-key)/i.test(k)) headers.set(k, v);
-      const res = await fetch(url.href, { method: 'POST', headers, body, signal: job.ctl.signal });
-      if (!res.ok || !res.body) { finish(); jobs.delete(info.try); return res; }
-      const [mine, page] = res.body.tee();
-      read(mine, info, job).catch(() => {}).finally(() => { jobs.delete(info.try); finish(); });
-      return new Response(page, { status: res.status, headers: { 'Content-Type': res.headers.get('Content-Type') || 'text/event-stream' } });
-    } catch (err) { finish(); jobs.delete(info.try); return Response.error(); }
-  })());
+  const job = { chat: info.chat, dead: false, owner: false }; jobs.set(info.try, job);
+  let answer; e.respondWith(new Promise(r => answer = r));
+  e.waitUntil(work(e, url.href, info, job, answer).catch(() => {}).finally(() => { answer(Response.error()); jobs.delete(info.try); }));
 });
 
-async function read(stream, info, job) {
-  const rd = stream.getReader(), dec = new TextDecoder();
-  let buf = '', text = '', think = 0, last = 0, err = '';
-  const save = done => put({ chat: info.chat, try: info.try, p: info.p, via: info.via, text, think, done, err, at: Date.now() });
-  const line = l => { l = l.trim(); if (!l.startsWith('data:')) return; l = l.slice(5).trim(); if (!l || l === '[DONE]') return;
-    try { const j = JSON.parse(l); if (j.error) err = String(j.error.message || 'Fehler'); const d = j.choices?.[0]?.delta || {}; text += d.content || ''; if (d.reasoning || d.reasoning_content) think++; } catch {} };
+/* Solange die Seite offen ist, entscheidet sie über Ersatzmodelle. Ist sie zu, macht der Helfer selbst weiter. */
+const QUIET = 25000, AGAIN = [402, 404, 408, 429, 500, 502, 503, 504, 524, 529];
+async function work(e, url, info, job, answer) {
+  const body = JSON.parse(await e.request.text()), headers = new Headers(), next = info.next || [];
+  for (const [k, v] of e.request.headers) if (/^(authorization|content-type|anthropic-|x-api-key)/i.test(k)) headers.set(k, v);
+  const gone = async () => !(await self.clients.get(e.clientId));
+  /* Vom Handy eingefroren zählt auch als zu: versteckt und lange nichts passiert */
+  const frozen = async () => (await self.clients.get(e.clientId))?.visibilityState === 'hidden';
+  let solo = false;
+  /* Laufen zwei Modelle um die Wette, darf nur das schreiben, das zuerst Text hat */
+  const others = () => [...jobs.values()].filter(j => j !== job && j.chat === info.chat && !j.dead);
+  let text = '', think = 0, err = '', via = info.via;
+  const save = done => job.dead || others().some(j => j.owner) ? null : put({ chat: info.chat, try: info.try, p: info.p, via, text, think, done, err, at: Date.now() });
   await save(false);
-  try {
-    for (;;) {
-      const { value, done } = await rd.read(); if (done) break;
-      buf += dec.decode(value, { stream: true }); const q = buf.split('\n'); buf = q.pop(); q.forEach(line);
-      if (Date.now() - last > 900) { last = Date.now(); await save(false); }
-    }
-    line(buf);
-  } catch (e) { err = err || 'abgebrochen'; }
-  if (job.dead) return;
+  for (let i = 0; i <= next.length; i++) {
+    if (i) { const { via: v, ...rest } = next[i - 1]; via = v; delete body.reasoning; Object.assign(body, rest); err = ''; }
+    const ctl = job.ctl = new AbortController(); let quiet = Date.now(), again = true;
+    const beat = setInterval(async () => { await save(false); const t = Date.now() - quiet; if (t > QUIET && await gone()) ctl.abort(); else if (t > QUIET * 3 && await frozen()) { solo = true; ctl.abort(); } }, 5000);
+    try {
+      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: ctl.signal });
+      if (!res.ok || !res.body) { again = AGAIN.includes(res.status); err = 'Fehler ' + res.status; answer(res); }
+      else {
+        const [mine, page] = i ? [res.body] : res.body.tee();
+        if (page) answer(new Response(page, { status: res.status, headers: { 'Content-Type': res.headers.get('Content-Type') || 'text/event-stream' } }));
+        const line = l => { l = l.trim(); if (!l.startsWith('data:')) return; l = l.slice(5).trim(); if (!l || l === '[DONE]') return;
+          let j; try { j = JSON.parse(l); } catch { return; }
+          if (j.error) err = String(j.error.message || 'Fehler');
+          const d = j.choices?.[0]?.delta || {}; if (d.reasoning || d.reasoning_content) { think++; quiet = Date.now(); }
+          if (d.content) { if (!job.owner) { if (others().some(o => o.owner)) return kill(job); job.owner = true; } text += d.content; quiet = Date.now(); } };
+        const rd = mine.getReader(), dec = new TextDecoder(); let buf = '', last = 0;
+        for (;;) {
+          const { value, done } = await rd.read(); if (done || job.dead) break;
+          buf += dec.decode(value, { stream: true }); const q = buf.split('\n'); buf = q.pop(); q.forEach(line);
+          if (text && Date.now() - last > 900) { last = Date.now(); await save(false); }
+        }
+        line(buf);
+      }
+    } catch { err = err || 'abgebrochen'; answer(Response.error()); }
+    finally { clearInterval(beat); }
+    if (job.dead) return;
+    if (text) break;
+    if (!solo && !(await gone())) return;
+    /* Ein anderes Modell ist für diesen Chat noch dran */
+    if (others().length) return;
+    if (!again) break;
+  }
   await save(true);
   const seen = (await self.clients.matchAll({ type: 'window' })).some(c => c.visibilityState === 'visible');
   if (!seen && info.note && self.Notification?.permission === 'granted')
